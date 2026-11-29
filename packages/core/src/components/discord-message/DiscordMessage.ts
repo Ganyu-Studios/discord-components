@@ -140,6 +140,21 @@ export class DiscordMessage extends LitElement implements LightTheme {
 			cursor: pointer;
 		}
 
+		/* Discord draws the decoration 1.2 times the avatar's size, centered on it. */
+		.discord-author-avatar {
+			position: relative;
+		}
+
+		.discord-author-avatar img.discord-author-avatar-decoration {
+			position: absolute;
+			top: -4px;
+			left: -4px;
+			width: 48px;
+			height: 48px;
+			border-radius: 0;
+			pointer-events: none;
+		}
+
 		.discord-message-timestamp {
 			color: #72767d;
 			font-size: 12px;
@@ -311,6 +326,12 @@ export class DiscordMessage extends LitElement implements LightTheme {
 	public avatar: string | undefined = undefined;
 
 	/**
+	 * The image drawn around the author's avatar, such as a Discord avatar decoration.
+	 */
+	@property({ attribute: 'avatar-decoration' })
+	public avatarDecoration: string | undefined = undefined;
+
+	/**
 	 * Whether the message author is a bot or not.
 	 * Only works if `server` and `officialApp` is `false` or `undefined`.
 	 */
@@ -469,6 +490,7 @@ export class DiscordMessage extends LitElement implements LightTheme {
 	protected override render() {
 		const defaultData: Profile = {
 			author: this.author,
+			avatarDecoration: this.avatarDecoration,
 			bot: this.bot,
 			officialApp: this.officialApp,
 			verified: this.verified,
@@ -520,6 +542,16 @@ export class DiscordMessage extends LitElement implements LightTheme {
 					() =>
 						html`<div class="discord-author-avatar">
 							<img src="${ifDefined(profile.avatar)}" alt="${ifDefined(profile.author)}" />
+							${when(
+								profile.avatarDecoration,
+								() =>
+									html`<img
+										class="discord-author-avatar-decoration"
+										src="${profile.avatarDecoration!}"
+										alt=""
+										aria-hidden="true"
+									/>`
+							)}
 						</div>`
 				)}
 
@@ -542,7 +574,7 @@ export class DiscordMessage extends LitElement implements LightTheme {
 								clan-tag=${profile.clanTag ?? ''}
 							></discord-author-info
 							><time datetime="${ifDefined(computedTimestamp)}" class="discord-message-timestamp bold-timestamp"
-								>${dateFormatter(this.rawTimestamp)}
+								>${dateFormatter(this.rawTimestamp, false, true)}
 							</time>
 						`
 					)}

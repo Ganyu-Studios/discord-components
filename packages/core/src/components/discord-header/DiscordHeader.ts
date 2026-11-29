@@ -26,12 +26,13 @@ export class DiscordHeader extends LitElement {
 			font-size: 1rem;
 		}
 
-		:host([level='1']):first-child() > h1,
-		:host([level='2']):first-child() > h2 {
+		/* A header that opens its block sits closer to what is above it. */
+		:host([level='1']:first-child) > h1,
+		:host([level='2']:first-child) > h2 {
 			margin-top: var(--margin-top, 8px);
 		}
 
-		:host([level='3']):first-child() > h3 {
+		:host([level='3']:first-child) > h3 {
 			margin-top: var(--margin-top, 4px);
 		}
 	`;

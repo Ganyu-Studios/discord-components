@@ -142,11 +142,11 @@ export class DiscordForwardedMessage extends LitElement implements LightTheme {
 					</header>
 					<slot></slot>
 					${when(
-						this.channelName && (this.guildIcon || this.isSameGuild),
+						this.channelName,
 						() => html`
 							<footer>
 								<a href=${ifDefined(this.href)} target="_blank" rel="noopener noreferrer">
-									${when(!this.isSameGuild, () => html`<img src="${this.guildIcon!}" alt="${this.channelName!}" />`)}
+									${when(!this.isSameGuild && this.guildIcon, () => html`<img src="${this.guildIcon!}" alt="${this.channelName!}" />`)}
 									<span>${this.channelName}</span>
 									<span>•</span>
 									${dateFormatter(this.timestamp!, true)}
