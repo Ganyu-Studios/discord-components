@@ -182,6 +182,12 @@ export class DiscordMessage extends LitElement implements LightTheme {
 			color: #99aab5;
 		}
 
+		/* Without text, Discord puts "(edited)" under the embeds and components instead. */
+		.discord-message-edited-end {
+			display: block;
+			margin-top: 4px;
+		}
+
 		.discord-message-content {
 			/* Grow into the row but never past it: without min-width a wide child (an embed, a file,
 			   a long link) sets the minimum width and pushes the page sideways on small screens. */
@@ -509,6 +515,7 @@ export class DiscordMessage extends LitElement implements LightTheme {
 		this.resolvedProfile = profile;
 
 		const computedTimestamp = handleTimestamp(this.timestamp, this.compactMode, this.twentyFour) ?? undefined;
+		const hasText = this.hasText();
 
 		return html`
 			<slot name="reply"></slot>
@@ -597,10 +604,10 @@ export class DiscordMessage extends LitElement implements LightTheme {
 								></discord-author-info>`,
 							() => null
 						)}<span class="discord-message-markup">
-							<discord-white-space><slot></slot></discord-white-space>
+							<discord-white-space><slot @slotchange=${() => this.requestUpdate()}></slot></discord-white-space>
 						</span>
 						${when(
-							this.edited,
+							this.edited && hasText,
 							() => html`<span class="discord-message-edited">(edited)</span>`,
 							() => null
 						)}
@@ -609,6 +616,11 @@ export class DiscordMessage extends LitElement implements LightTheme {
 						<slot name="attachments"></slot>
 						<slot name="embeds"></slot>
 						<slot name="components"></slot>
+						${when(
+							this.edited && !hasText,
+							() => html`<span class="discord-message-edited discord-message-edited-end">(edited)</span>`,
+							() => null
+						)}
 						<slot name="reactions"></slot>
 						<slot name="thread"></slot>
 						${when(
@@ -631,6 +643,18 @@ export class DiscordMessage extends LitElement implements LightTheme {
 				</div>
 			</div>
 		`;
+	}
+
+	/**
+	 * Whether the message has text of its own, rather than only embeds, attachments or components.
+	 * The server renderer cannot see the children, so it keeps "(edited)" next to the text and the
+	 * client moves it once it renders.
+	 */
+	private hasText(): boolean {
+		if (isServer) return true;
+		return [...this.childNodes].some((node) =>
+			node.nodeType === Node.TEXT_NODE ? Boolean(node.textContent?.trim()) : node instanceof Element && !node.hasAttribute('slot')
+		);
 	}
 
 	private resolveAvatar(avatar: string | undefined): string {
