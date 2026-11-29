@@ -102,18 +102,36 @@ const clampToOnlyDate = (date: Date): Date => {
 const PMRegex = /p\.?\s?m\.?$/;
 const AMRegex = /a\.?\s?m\.?$/;
 
-export function dateFormatter(date: Date | string, allowWeekday = false): string {
+/**
+ * The page's language, so dates follow the transcript rather than the viewer's browser. Undefined
+ * while server rendering or when the page sets no `lang`, which falls back to the runtime default.
+ */
+function pageLocale(): string | undefined {
+	return (typeof document !== 'undefined' && document.documentElement?.lang) || undefined;
+}
+
+/**
+ * Format a message date the way Discord shows it: the time today, "Yesterday at" the time, and the
+ * date before that.
+ *
+ * @param date - The date
+ * @param allowWeekday - Show the weekday for a date earlier this week
+ * @param withTime - Add the time after an older date, as Discord does in a message header
+ */
+export function dateFormatter(date: Date | string, allowWeekday = false, withTime = false): string {
 	const today = new Date();
 	const inputDate = new Date(date);
+	const locale = pageLocale();
 
 	const isYesterday = clampToOnlyDate(inputDate).getTime() === clampToOnlyDate(today).getTime() - DAY;
 	const isToday = clampToOnlyDate(inputDate).getTime() === clampToOnlyDate(today).getTime();
 
+	const hour = inputDate
+		.toLocaleTimeString(locale, { hour: 'numeric', minute: 'numeric', hour12: true })
+		.replace(PMRegex, 'PM')
+		.replace(AMRegex, 'AM');
+
 	if (isToday || isYesterday) {
-		const hour = inputDate
-			.toLocaleTimeString(void 0, { hour: 'numeric', minute: 'numeric', hour12: true })
-			.replace(PMRegex, 'PM')
-			.replace(AMRegex, 'AM');
 		if (isToday) {
 			return hour;
 		}
@@ -136,9 +154,9 @@ export function dateFormatter(date: Date | string, allowWeekday = false): string
 
 	if (isSameWeek(today)) {
 		const options: Intl.DateTimeFormatOptions = { weekday: 'long' };
-		return capitalize(inputDate.toLocaleDateString(void 0, options));
-	} else {
-		const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'numeric', day: 'numeric' };
-		return inputDate.toLocaleDateString(void 0, options);
+		return capitalize(inputDate.toLocaleDateString(locale, options));
 	}
+
+	const day = inputDate.toLocaleDateString(locale, { year: 'numeric', month: 'numeric', day: 'numeric' });
+	return withTime ? `${day} ${hour}` : day;
 }

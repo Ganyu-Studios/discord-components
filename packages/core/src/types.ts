@@ -17,6 +17,7 @@ export interface Avatars {
 export interface Profile {
 	author?: string;
 	avatar?: string;
+	avatarDecoration?: string;
 	bot?: boolean;
 	clanIcon?: string;
 	clanTag?: string;

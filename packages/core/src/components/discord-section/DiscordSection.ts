@@ -15,6 +15,8 @@ export class DiscordSection extends LitElement {
 			display: flex;
 			gap: 12px;
 			justify-content: space-between;
+			/* As wide as a container at most, as in Discord, so the accessory stays next to the text. */
+			max-width: 600px;
 		}
 	`;
 
