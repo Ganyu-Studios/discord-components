@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../../svg-icon.js';
 
 const svgContent = svg`
 	<path d="M4.813 4.375h.438v-.437h1.313V3.5H5.251v-.437h-.438V1.75h.875v-.437H4.375v.438H3.063v-.438h-.438V.875H1.75v.438h-.437v.438H.875v.438H.438v2.625h.438v.438h.438v.438h.438v-.875h1.75v.438h-.439v.438h.438v.438h.875v-.438h1.313v-.438h-.875z" fill="#54cfff"/>
@@ -16,16 +16,5 @@ const svgContent = svg`
 `;
 
 export default function Plasma(props: Record<string, unknown> = {}) {
-	return html`<svg
-		${spread(props)}
-		aria-hidden="true"
-		role="img"
-		width="14"
-		height="14"
-		viewBox="0 0 7 7"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		${svgContent}
-	</svg>`;
+	return svgIcon({ 'aria-hidden': 'true', role: 'img', width: '14', height: '14', viewBox: '0 0 7 7', fill: 'none' }, props, svgContent);
 }

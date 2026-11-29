@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../svg-icon.js';
 
 const svgContent = svg`
 	<path
@@ -9,5 +9,5 @@ const svgContent = svg`
 `;
 
 export default function ReplyIcon(props: Record<string, unknown> = {}) {
-	return html`<svg ${spread(props)} class="discord-reply-icon" aria-hidden="false" width="12" height="8" viewBox="0 0 12 8">${svgContent}</svg>`;
+	return svgIcon({ class: 'discord-reply-icon', 'aria-hidden': 'false', width: '12', height: '8', viewBox: '0 0 12 8' }, props, svgContent);
 }

@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../../svg-icon.js';
 
 const svgContent = svg`
 	<path d="M3.938.438h-.875v1.75h.875zm.875 2.625v-.438h-.438v-.437h-1.75v.438h-.437v.438H.438v.875h1.75v.438h.438v.438h.438v1.75h.875v-1.75h.438v-.438h.438v-.439h1.75v-.875z" fill="#bcef42"/>
@@ -41,16 +41,5 @@ const svgContent = svg`
 `;
 
 export default function Ornament(props: Record<string, unknown> = {}) {
-	return html`<svg
-		${spread(props)}
-		aria-hidden="true"
-		role="img"
-		width="14"
-		height="14"
-		viewBox="0 0 7 7"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		${svgContent}
-	</svg>`;
+	return svgIcon({ 'aria-hidden': 'true', role: 'img', width: '14', height: '14', viewBox: '0 0 7 7', fill: 'none' }, props, svgContent);
 }

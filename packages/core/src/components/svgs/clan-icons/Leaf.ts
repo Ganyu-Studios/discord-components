@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../../svg-icon.js';
 
 const svgContent = svg`
 	<path d="M6.563 0.876V0.437H3.937v0.437H1.313v2.187H0.437v2.187h5.25v-2.186h0.876z" fill="#bcef42"/>
@@ -16,16 +16,5 @@ const svgContent = svg`
 `;
 
 export default function Leaf(props: Record<string, unknown> = {}) {
-	return html`<svg
-		${spread(props)}
-		aria-hidden="true"
-		role="img"
-		width="14"
-		height="14"
-		viewBox="0 0 7 7"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		${svgContent}
-	</svg>`;
+	return svgIcon({ 'aria-hidden': 'true', role: 'img', width: '14', height: '14', viewBox: '0 0 7 7', fill: 'none' }, props, svgContent);
 }

@@ -1,5 +1,5 @@
 /* eslint-disable lit-a11y/click-events-have-key-events */
-import { css, html, LitElement, unsafeCSS } from 'lit';
+import { css, type CSSResult, html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
 import '../discord-custom-emoji/DiscordCustomEmoji.js';
@@ -41,28 +41,65 @@ export class DiscordMediaSpoileableCover extends LitElement {
 		}
 	`;
 
-	public static createWrapperStyles(wrapper: ':host' | (string & {})) {
-		const wrapperHover = unsafeCSS(wrapper === ':host' ? ':host(:hover)' : `${wrapper}:hover`);
+	/**
+	 * The styles that blur the media after the cover while it is not revealed, for a component that
+	 * renders the cover inside a wrapper element.
+	 *
+	 * @param wrapper - The selector of the element the cover is rendered into
+	 */
+	public static createWrapperStyles(wrapper: string) {
+		return DiscordMediaSpoileableCover.coverStyles(
+			unsafeCSS(`${wrapper}:has(discord-media-spoileable-cover:not([is-revealed]))`),
+			unsafeCSS(`${wrapper}:has(discord-media-spoileable-cover[light-theme='true']:not([is-revealed]))`),
+			unsafeCSS(`${wrapper}:hover:has(discord-media-spoileable-cover:not([is-revealed]))`),
+			unsafeCSS(`${wrapper}:hover:has(discord-media-spoileable-cover[light-theme='true']:not([is-revealed]))`)
+		);
+	}
 
+	/**
+	 * The same styles for a component that renders the cover directly in its shadow root.
+	 *
+	 * `:host:has()` would be the direct translation, but Firefox never matches it, so the hidden state
+	 * is read from attributes on the host instead: `spoiler`, which the component reflects, and
+	 * `spoiler-revealed`, which the cover sets on the host when clicked.
+	 */
+	public static hostStyles = DiscordMediaSpoileableCover.coverStyles(
+		unsafeCSS(':host([spoiler]:not([spoiler-revealed]))'),
+		unsafeCSS(':host([spoiler][light-theme]:not([spoiler-revealed]))'),
+		unsafeCSS(':host([spoiler]:not([spoiler-revealed]):hover)'),
+		unsafeCSS(':host([spoiler][light-theme]:not([spoiler-revealed]):hover)')
+	);
+
+	/**
+	 * Everything after the cover is hidden, except the fullscreen previewer, which the cover is
+	 * revealed before it can open.
+	 *
+	 * @param hidden - Matches the wrapper while the cover is shown
+	 * @param hiddenLight - The same, in the light theme
+	 * @param hovered - The same, while hovered
+	 * @param hoveredLight - The same, while hovered in the light theme
+	 */
+	private static coverStyles(hidden: CSSResult, hiddenLight: CSSResult, hovered: CSSResult, hoveredLight: CSSResult) {
 		return css`
-			${unsafeCSS(wrapper)}:has(discord-media-spoileable-cover:not([is-revealed])) {
+			${hidden} {
 				position: relative;
 				--bg: color-mix(in oklab, hsl(233.333 calc(1 * 3.529%) 50% /1) 100%, #000 0%);
 				background-color: var(--bg);
 
-				discord-media-spoileable-cover + * {
+				discord-media-spoileable-cover ~ :not(discord-media-fullscreen-previewer) {
 					filter: blur(44px);
 				}
 			}
 
-			${unsafeCSS(wrapper)}:has(discord-media-spoileable-cover[light-theme='true']:not([is-revealed])) {
+			${hiddenLight} {
 				--bg: color-mix(in oklab, hsl(233.333 calc(1 * 4.225%) 58.235% /1) 100%, #000 0%);
-				discord-media-spoileable-cover + * {
+
+				discord-media-spoileable-cover ~ :not(discord-media-fullscreen-previewer) {
 					opacity: 0;
 				}
 			}
 
-			${wrapperHover}:has(discord-media-spoileable-cover:not([is-revealed])) {
+			${hovered} {
 				--bg: color-mix(in oklab, hsl(232.5 calc(1 * 4.167%) 62.353% /1) 100%, #000 0%);
 
 				discord-media-spoileable-cover {
@@ -70,19 +107,21 @@ export class DiscordMediaSpoileableCover extends LitElement {
 				}
 			}
 
-			${wrapperHover}:has(discord-media-spoileable-cover[light-theme='true']:not([is-revealed])) {
+			${hoveredLight} {
 				--bg: color-mix(in oklab, hsl(234 calc(1 * 4.274%) 45.882% /1) 100%, #000 0%);
 			}
 		`;
 	}
-
-	public static hostStyles = DiscordMediaSpoileableCover.createWrapperStyles(':host');
 
 	@property({ type: Boolean, attribute: 'is-revealed', reflect: true })
 	public isRevealed = false;
 
 	public handleReveal(_event: MouseEvent) {
 		this.isRevealed = true;
+
+		// Lets a component that renders the cover in its own shadow root style its revealed state.
+		const root = this.getRootNode();
+		if (root instanceof ShadowRoot) root.host.toggleAttribute('spoiler-revealed', true);
 	}
 
 	public static inject(isSpoiler = false, lightTheme = false) {

@@ -29,9 +29,7 @@ export class DiscordFileAttachment extends LitElement implements LightTheme {
 				min-height: 0;
 				min-width: 0;
 				position: relative;
-				border-radius: 8px;
 				--shadow-color: hsl(none 0% 0%/0.14);
-				box-shadow: 0 1px 4px 0 var(--shadow-color);
 				margin-top: var(--media-item-container-margin-top, 8px);
 			}
 
@@ -63,7 +61,7 @@ export class DiscordFileAttachment extends LitElement implements LightTheme {
 				}
 			}
 
-			:host:has(discord-media-spoileable-cover:not([is-revealed])) .discord-button-download-attachment {
+			:host([spoiler]:not([spoiler-revealed])) .discord-button-download-attachment {
 				display: none !important;
 			}
 
@@ -83,16 +81,19 @@ export class DiscordFileAttachment extends LitElement implements LightTheme {
 				position: relative;
 			}
 
+			/* The host spans the whole row, so the shadow goes on the file's own box. */
 			.discord-file-attachment-non-visual-media-item {
 				width: -moz-fit-content;
 				width: fit-content;
 				max-width: 100%;
+				border-radius: 8px;
+				box-shadow: 0 1px 4px 0 var(--shadow-color);
 			}
 
 			.discord-file-attachment-mosaic-item-media {
 				position: relative;
 				max-height: inherit;
-				border-radius: 2px;
+				border-radius: 8px;
 				width: 100%;
 				align-items: center;
 				display: flex;
@@ -172,7 +173,8 @@ export class DiscordFileAttachment extends LitElement implements LightTheme {
 				}
 			}
 		`,
-		DiscordMediaSpoileableCover.hostStyles
+		// The host spans the whole row, so the cover's background goes on the file's own box instead.
+		DiscordMediaSpoileableCover.createWrapperStyles('.discord-file-attachment-mosaic-item-media')
 	];
 
 	/**

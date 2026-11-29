@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../svg-icon.js';
 
 const svgContent = svg`
 	<path d="M4 0L0 4V8L4 12L8 8V4L4 0ZM7 7.59L4 10.59L1 7.59V4.41L4 1.41L7 4.41V7.59Z" fill="currentColor" />
@@ -7,5 +7,5 @@ const svgContent = svg`
 `;
 
 export default function Boost(props: Record<string, unknown> = {}) {
-	return html`<svg ${spread(props)} aria-hidden="false" width="24" height="24" viewBox="0 0 8 12">${svgContent}</svg>`;
+	return svgIcon({ 'aria-hidden': 'false', width: '24', height: '24', viewBox: '0 0 8 12' }, props, svgContent);
 }

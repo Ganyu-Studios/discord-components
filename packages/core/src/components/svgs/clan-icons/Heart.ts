@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../../svg-icon.js';
 
 const svgContent = svg`
 	<path d="M3.063.875v.438h.875V.875zm.875-.438v.438h1.75V.438zm1.75.438v.438h.438V.875zm.438.438v.438h.438v-.438zm.438.438v2.188h.438V1.75zm-.438 2.188v.875h.438v-.876zm-.438.875v.438h.438v-.438zm-.875.438v.438h.875v-.438zm-.875.438v.438h.875V5.69zm-.875.438v.438h.875v-.438z" fill="#000"/>
@@ -12,16 +12,5 @@ const svgContent = svg`
 `;
 
 export default function Heart(props: Record<string, unknown> = {}) {
-	return html`<svg
-		${spread(props)}
-		aria-hidden="true"
-		role="img"
-		width="14"
-		height="14"
-		viewBox="0 0 7 7"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		${svgContent}
-	</svg>`;
+	return svgIcon({ 'aria-hidden': 'true', role: 'img', width: '14', height: '14', viewBox: '0 0 7 7', fill: 'none' }, props, svgContent);
 }

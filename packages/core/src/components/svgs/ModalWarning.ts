@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../svg-icon.js';
 
 const svgContent = svg`
 	<circle cx="12" cy="12" r="10" fill="transparent"></circle>
@@ -7,7 +7,9 @@ const svgContent = svg`
 `;
 
 export default function ModalWarning(props: Record<string, unknown> = {}) {
-	return html`<svg ${spread(props)} aria-hidden="false" aria-label="Warning" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24">
-		${svgContent}
-	</svg>`;
+	return svgIcon(
+		{ 'aria-hidden': 'false', 'aria-label': 'Warning', role: 'img', width: '24', height: '24', fill: 'none', viewBox: '0 0 24 24' },
+		props,
+		svgContent
+	);
 }

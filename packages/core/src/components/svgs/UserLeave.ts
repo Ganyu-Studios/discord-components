@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../svg-icon.js';
 
 const svgContent = svg`
 	<g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1">
@@ -9,5 +9,5 @@ const svgContent = svg`
 `;
 
 export default function UserLeave(props: Record<string, unknown> = {}) {
-	return html`<svg ${spread(props)} aria-hidden="false" width="18" height="18" viewBox="0 0 18 18">${svgContent}</svg>`;
+	return svgIcon({ 'aria-hidden': 'false', width: '18', height: '18', viewBox: '0 0 18 18' }, props, svgContent);
 }

@@ -113,7 +113,7 @@ export class DiscordMediaGalleryItem extends LitElement {
 	@property({ attribute: 'real-size' })
 	public realSize: string;
 
-	@property({ type: Boolean })
+	@property({ type: Boolean, reflect: true })
 	public spoiler = false;
 
 	@property({ type: Number })

@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../svg-icon.js';
 
 const svgContent = svg`
 	<path
@@ -13,5 +13,5 @@ const svgContent = svg`
 `;
 
 export default function Thread(props: Record<string, unknown> = {}) {
-	return html`<svg ${spread(props)} aria-hidden="false" width="24" height="24" viewBox="0 0 24 24">${svgContent}</svg>`;
+	return svgIcon({ 'aria-hidden': 'false', width: '24', height: '24', viewBox: '0 0 24 24' }, props, svgContent);
 }

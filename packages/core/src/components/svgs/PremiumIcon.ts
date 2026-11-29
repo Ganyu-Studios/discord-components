@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../svg-icon.js';
 
 const svgContent = svg`
 	<path fill="currentColor" d="M2.63 4.19A3 3 0 0 1 5.53 2H7a1 1 0 0 1 1 1v3.98a3.07 3.07 0 0 1-.3 1.35A2.97 2.97 0 0 1 4.98 10c-2 0-3.44-1.9-2.9-3.83l.55-1.98ZM10 2a1 1 0 0 0-1 1v4a3 3 0 0 0 3 3 3 3 0 0 0 3-2.97V3a1 1 0 0 0-1-1h-4ZM17 2a1 1 0 0 0-1 1v3.98a2.43 2.43 0 0 0 0 .05A2.95 2.95 0 0 0 19.02 10c2 0 3.44-1.9 2.9-3.83l-.55-1.98A3 3 0 0 0 18.47 2H17Z"></path>
@@ -8,7 +8,5 @@ const svgContent = svg`
 `;
 
 export default function PremiumIcon(props: Record<string, unknown> = {}) {
-	return html`<svg ${spread(props)} class="discord-button-premium" aria-hidden="false" width="16" height="16" viewBox="0 0 24 24">
-		${svgContent}
-	</svg>`;
+	return svgIcon({ class: 'discord-button-premium', 'aria-hidden': 'false', width: '16', height: '16', viewBox: '0 0 24 24' }, props, svgContent);
 }
