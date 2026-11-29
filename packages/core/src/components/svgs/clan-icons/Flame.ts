@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../../svg-icon.js';
 
 const svgContent = svg`
 	<path d="M5.688 2.625V1.75H5.25V.438h-.438v.438h-.438v.438h-.436v.438H3.5v.438H1.313v.438H.875v.875H.438v1.75h.438v.438h.438v.438h.438v.438h3.5v-.438h.438v-.438h.438V2.625z" fill="#fd6214"/>
@@ -16,16 +16,5 @@ const svgContent = svg`
 `;
 
 export default function Flame(props: Record<string, unknown> = {}) {
-	return html`<svg
-		${spread(props)}
-		aria-hidden="true"
-		role="img"
-		width="14"
-		height="14"
-		viewBox="0 0 7 7"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		${svgContent}
-	</svg>`;
+	return svgIcon({ 'aria-hidden': 'true', role: 'img', width: '14', height: '14', viewBox: '0 0 7 7', fill: 'none' }, props, svgContent);
 }

@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../svg-icon.js';
 
 const svgContent = svg`
 	<path
@@ -13,7 +13,5 @@ const svgContent = svg`
 `;
 
 export default function PartnerBadgeOverlay(props: Record<string, unknown> = {}) {
-	return html`<svg ${spread(props)} class="partner-badge-overlay" aria-hidden="false" width="16" height="16" viewBox="0 0 16 16">
-		${svgContent}
-	</svg>`;
+	return svgIcon({ class: 'partner-badge-overlay', 'aria-hidden': 'false', width: '16', height: '16', viewBox: '0 0 16 16' }, props, svgContent);
 }

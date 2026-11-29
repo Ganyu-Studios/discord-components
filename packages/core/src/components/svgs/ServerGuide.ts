@@ -1,5 +1,5 @@
-import { html, svg } from 'lit';
-import { spread } from '../../spread.js';
+import { svg } from 'lit';
+import { svgIcon } from '../../svg-icon.js';
 
 const svgContent = svg`
 	<path
@@ -9,17 +9,17 @@ const svgContent = svg`
 `;
 
 export default function ServerGuide(props: Record<string, unknown> = {}) {
-	return html`<svg
-		${spread(props)}
-		class="discord-mention-icon"
-		aria-label="Server Guide"
-		aria-hidden="false"
-		role="img"
-		width="24"
-		height="24"
-		viewBox="0 0 24 24"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		${svgContent}
-	</svg>`;
+	return svgIcon(
+		{
+			class: 'discord-mention-icon',
+			'aria-label': 'Server Guide',
+			'aria-hidden': 'false',
+			role: 'img',
+			width: '24',
+			height: '24',
+			viewBox: '0 0 24 24'
+		},
+		props,
+		svgContent
+	);
 }
