@@ -6,6 +6,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { when } from 'lit/directives/when.js';
 import { avatars, profiles } from '../../config.js';
 import type { LightTheme, Profile } from '../../types.js';
+import { getClanIcon } from '../../util.js';
 import { messagesCompactMode, messagesLightTheme } from '../discord-messages/DiscordMessages.js';
 import { DiscordReply } from '../discord-reply/DiscordReply.js';
 import AttachmentReply from '../svgs/AttachmentReply.js';
@@ -79,6 +80,31 @@ export class DiscordCommand extends LitElement implements LightTheme {
 
 			:host .discord-replied-message-username {
 				margin-right: 0;
+			}
+
+			/* The guild tag next to a name, as in the message header but sized for this line. */
+			.discord-clan-tag {
+				background-color: oklab(0.431937 0.00109309 -0.0132537 / 0.54);
+				color: #fff;
+				font-size: 11px;
+				font-weight: 600;
+				margin-left: 4px;
+				border-radius: 4px;
+				text-transform: uppercase;
+				display: inline-flex;
+				gap: 3px;
+				align-items: center;
+				padding: 0 4px;
+				height: 16px;
+				line-height: 16px;
+				flex-shrink: 0;
+				user-select: none;
+				-webkit-user-select: none;
+			}
+
+			:host([light-theme]) .discord-clan-tag {
+				background-color: hsl(0 calc(1 * 0%) 0.8% / 0.09);
+				color: #000;
 			}
 
 			:host([light-theme]) .discord-replied-message-username {
@@ -231,6 +257,22 @@ export class DiscordCommand extends LitElement implements LightTheme {
 		}
 	}
 
+	/**
+	 * The guild tag a profile shows, if it has one.
+	 *
+	 * @param profile - The user who ran the command, or the one it was run on
+	 */
+	private clanTag(profile: Profile) {
+		if (!profile.clanTag || !profile.clanIcon) return null;
+		const icon = getClanIcon(profile.clanIcon);
+		const tag = profile.clanTag.slice(0, 4);
+		return html`<span class="discord-clan-tag"
+			>${typeof icon === 'string' ? html`<img srcset=${icon} alt=${tag} width="12" height="12" draggable="false" />` : icon}<span
+				>${tag}</span
+			></span
+		>`;
+	}
+
 	private resolveAvatar(avatar: string): string {
 		return avatars[avatar] ?? avatar ?? avatars.default;
 	}
@@ -265,7 +307,8 @@ export class DiscordCommand extends LitElement implements LightTheme {
 				() => html`<div class="discord-reply-badge">${CommandIcon()}</div>`,
 				() => html`<img class="discord-replied-message-avatar" src="${ifDefined(profile.avatar)}" alt="${ifDefined(profile.author)}" />`
 			)}
-			<span class="discord-replied-message-username" style=${styleMap({ color: profile.roleColor ?? '' })}>${profile.author}</span>
+			<span class="discord-replied-message-username" style=${styleMap({ color: profile.roleColor ?? '' })}>${profile.author}</span
+			>${this.clanTag(profile)}
 			<span> used </span>
 			${when(
 				this.type === 'slash_command',
@@ -291,7 +334,7 @@ export class DiscordCommand extends LitElement implements LightTheme {
 							)}
 							<span class="discord-replied-message-username" style=${styleMap({ color: profileContext.roleColor ?? '' })}
 								>${profileContext.author}</span
-							>
+							>${this.clanTag(profileContext)}
 						</div>`
 			)}
 			${when(
