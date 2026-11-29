@@ -22,7 +22,7 @@ export class DiscordStringSelectMenu extends LitElement implements LightTheme {
 		}
 
 		.discord-string-select-menu {
-			height: 46px;
+			height: 40px;
 			min-height: 36px;
 			display: flex;
 			align-items: center;
