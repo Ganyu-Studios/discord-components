@@ -1,5 +1,5 @@
 import { consume } from '@lit/context';
-import { css, html, LitElement } from 'lit';
+import { css, html, isServer, LitElement, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { LightTheme } from '../../types.js';
 import { messagesLightTheme } from '../discord-messages/DiscordMessages.js';
@@ -29,6 +29,11 @@ export class DiscordSpoiler extends LitElement implements LightTheme {
 			background-color: #cfd3d7;
 		}
 
+		:host(:focus-visible) {
+			outline: 2px solid #00a8fc;
+			outline-offset: 1px;
+		}
+
 		:host([activated]) {
 			color: inherit;
 			background-color: hsla(0, 0%, 100%, 0.1);
@@ -49,15 +54,46 @@ export class DiscordSpoiler extends LitElement implements LightTheme {
 	@property({ type: Boolean, reflect: true, attribute: 'light-theme' })
 	public lightTheme = false;
 
+	/**
+	 * Until it is revealed, the spoiler is a button named "Spoiler": a button's children are
+	 * presentational, so screen readers announce the name instead of reading the hidden text.
+	 */
+	private readonly internals = isServer ? undefined : this.attachInternals();
+
+	public constructor() {
+		super();
+		if (isServer) return;
+		this.addEventListener('click', () => this.reveal());
+		this.addEventListener('keydown', (event) => {
+			if (this.activated) return;
+			if (event.key === 'Enter') this.reveal();
+			// A native button activates on Space when it is released, and Space must not scroll the page.
+			else if (event.key === ' ') event.preventDefault();
+		});
+		this.addEventListener('keyup', (event) => {
+			if (!this.activated && event.key === ' ') this.reveal();
+		});
+	}
+
+	public override connectedCallback() {
+		super.connectedCallback();
+		// Set on connect: setting tabIndex in the constructor throws in document.createElement.
+		if (!this.activated && !this.hasAttribute('tabindex')) this.tabIndex = 0;
+	}
+
+	private reveal() {
+		this.activated = true;
+	}
+
+	protected override willUpdate(changed: PropertyValues<this>) {
+		if (!changed.has('activated') || !this.internals) return;
+		this.internals.role = this.activated ? null : 'button';
+		this.internals.ariaLabel = this.activated ? null : 'Spoiler';
+		if (this.activated) this.removeAttribute('tabindex');
+	}
+
 	protected override render() {
-		return html`<slot
-			@click=${() => {
-				this.activated = true;
-			}}
-			@keydown=${() => {
-				this.activated = true;
-			}}
-		></slot>`;
+		return html`<slot></slot>`;
 	}
 }
 

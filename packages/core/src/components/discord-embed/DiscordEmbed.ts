@@ -1,4 +1,3 @@
-/* eslint-disable lit-a11y/click-events-have-key-events */
 import { consume } from '@lit/context';
 import { css, html, LitElement, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -84,14 +83,45 @@ export class DiscordEmbed extends LitElement implements LightTheme {
 			flex-shrink: 0;
 			grid-column: 2/2;
 			grid-row: 1/8;
+			align-self: start;
 			justify-self: end;
-			margin-left: 16px;
-			margin-top: 8px;
-			max-height: 80px;
-			max-width: 80px;
-			object-fit: contain;
-			object-position: top center;
+			margin: 8px 0 0 16px;
+			padding: 0;
+			border: 0;
+			background: none;
 			cursor: pointer;
+
+			img {
+				display: block;
+				border-radius: inherit;
+				max-height: 80px;
+				max-width: 80px;
+				object-fit: contain;
+				object-position: top center;
+			}
+		}
+
+		/* The thumbnail and the image open the media viewer. */
+		.discord-embed-open {
+			color: inherit;
+			font: inherit;
+
+			&:focus-visible {
+				outline: 2px solid #00a8fc;
+				outline-offset: 2px;
+			}
+		}
+
+		:host .discord-embed-image-button {
+			display: block;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			border-radius: 4px;
+			background: none;
+			cursor: pointer;
+			text-align: start;
 		}
 
 		:host .discord-embed-author {
@@ -400,12 +430,14 @@ export class DiscordEmbed extends LitElement implements LightTheme {
 						${when(
 							this.thumbnail,
 							() => html`
-								<img
-									src=${ifDefined(this.thumbnail)}
-									alt=${this.thumbnail}
+								<button
+									type="button"
+									class="discord-embed-thumbnail discord-embed-open"
+									aria-label="Thumbnail"
 									@click=${() => (this.isThumbnailOpen = true)}
-									class="discord-embed-thumbnail"
-								/>
+								>
+									<img src=${ifDefined(this.thumbnail)} alt="" />
+								</button>
 								<discord-media-fullscreen-previewer
 									.isOpen=${this.isThumbnailOpen}
 									@close-full-screen=${() => (this.isThumbnailOpen = false)}
@@ -450,12 +482,14 @@ export class DiscordEmbed extends LitElement implements LightTheme {
 		}
 
 		if (this.image) {
-			return html`<img
-				src=${ifDefined(this.image)}
-				alt="Discord embed media"
-				class="discord-embed-image"
+			return html`<button
+				type="button"
+				class="discord-embed-image-button discord-embed-open"
+				aria-label="Image"
 				@click=${() => (this.isImageOpen = true)}
-			/>`;
+			>
+				<img src=${ifDefined(this.image)} alt="" class="discord-embed-image" />
+			</button>`;
 		}
 
 		return null;

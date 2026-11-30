@@ -1,4 +1,3 @@
-/* eslint-disable lit-a11y/click-events-have-key-events */
 import { css, type CSSResult, html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
@@ -20,8 +19,20 @@ export class DiscordMediaSpoileableCover extends LitElement {
 				display: flex;
 				align-items: center;
 				justify-content: center;
+				margin: 0;
+				padding: 0;
+				border: 0;
+				border-radius: inherit;
+				background: none;
+				color: inherit;
+				font: inherit;
 				cursor: pointer;
 				z-index: 10;
+
+				&:focus-visible {
+					outline: 2px solid #00a8fc;
+					outline-offset: -2px;
+				}
 
 				span {
 					color: #fff;
@@ -116,12 +127,32 @@ export class DiscordMediaSpoileableCover extends LitElement {
 	@property({ type: Boolean, attribute: 'is-revealed', reflect: true })
 	public isRevealed = false;
 
-	public handleReveal(_event: MouseEvent) {
+	public async handleReveal(_event: Event) {
+		// The button goes away once revealed: a keyboard user keeps focus on the media it covered.
+		const hadFocus = Boolean(this.shadowRoot?.activeElement);
 		this.isRevealed = true;
 
 		// Lets a component that renders the cover in its own shadow root style its revealed state.
 		const root = this.getRootNode();
 		if (root instanceof ShadowRoot) root.host.toggleAttribute('spoiler-revealed', true);
+
+		if (!hadFocus) return;
+		await this.updateComplete;
+		if (root instanceof ShadowRoot && root.host instanceof LitElement) await root.host.updateComplete;
+		this.nextFocusable()?.focus();
+	}
+
+	/**
+	 * The first focusable element after the cover, which is the media it hid.
+	 */
+	private nextFocusable() {
+		const selector = 'button:not([inert]), a[href], [tabindex]:not([tabindex="-1"])';
+		for (let element = this.nextElementSibling; element; element = element.nextElementSibling) {
+			const target = element.matches(selector) ? element : element.querySelector(selector);
+			if (target instanceof HTMLElement) return target;
+		}
+
+		return null;
 	}
 
 	public static inject(isSpoiler = false, lightTheme = false) {
@@ -133,9 +164,9 @@ export class DiscordMediaSpoileableCover extends LitElement {
 			${when(
 				!this.isRevealed,
 				() => html`
-					<div class="spoiler-container" @click=${this.handleReveal}>
+					<button type="button" class="spoiler-container" @click=${this.handleReveal}>
 						<span>SPOILER</span>
-					</div>
+					</button>
 				`
 			)}
 		`;

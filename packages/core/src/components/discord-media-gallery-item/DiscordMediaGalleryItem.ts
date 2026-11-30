@@ -1,4 +1,3 @@
-/* eslint-disable lit-a11y/click-events-have-key-events */
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
@@ -41,6 +40,25 @@ export class DiscordMediaGalleryItem extends LitElement {
 					cursor: pointer;
 				}
 
+				.discord-media-gallery-open {
+					display: flex;
+					width: 100%;
+					height: 100%;
+					margin: 0;
+					padding: 0;
+					border: 0;
+					border-radius: 2px;
+					background: none;
+					color: inherit;
+					font: inherit;
+					cursor: pointer;
+
+					&:focus-visible {
+						outline: 2px solid #00a8fc;
+						outline-offset: -2px;
+					}
+				}
+
 				.discord-media-gallery-video-container {
 					max-width: 100%;
 					max-height: 100%;
@@ -75,6 +93,11 @@ export class DiscordMediaGalleryItem extends LitElement {
 				height: unset;
 				border-radius: 8px;
 				max-width: min(100%, 600px);
+
+				.discord-media-gallery-open {
+					width: auto;
+					height: auto;
+				}
 
 				img,
 				video {
@@ -115,6 +138,14 @@ export class DiscordMediaGalleryItem extends LitElement {
 
 	@property({ type: Boolean, reflect: true })
 	public spoiler = false;
+
+	/**
+	 * Set by the spoiler cover once it is revealed.
+	 *
+	 * @internal
+	 */
+	@property({ type: Boolean, attribute: 'spoiler-revealed' })
+	public spoilerRevealed = false;
 
 	@property({ type: Number })
 	public width?: number;
@@ -183,19 +214,36 @@ export class DiscordMediaGalleryItem extends LitElement {
 			></discord-video-attachment>`;
 		}
 
+		// Hidden behind a spoiler, the media is out of reach until the cover is revealed.
+		const hidden = this.spoiler && !this.spoilerRevealed;
+
 		return html`
 			${DiscordMediaSpoileableCover.inject(this.spoiler)}
 			${when(
 				isVideo,
 				() => html`
-					<div class="discord-media-gallery-video-container" @click=${this.openInFullScreen}>
-						<video src=${this.media} alt=${this.description ?? this.media}></video>
+					<button
+						type="button"
+						class="discord-media-gallery-open discord-media-gallery-video-container"
+						aria-label=${this.description || 'Video'}
+						?inert=${hidden}
+						@click=${this.openInFullScreen}
+					>
+						<video src=${this.media}></video>
 						${MediaPlayIcon({ class: 'discord-media-attachment-control-icon' })}
-					</div>
+					</button>
 				`,
 				() => html`
 					${when(DiscordMediaGalleryItem.isGif(this.media), () => html` <div class="discord-media-gallery-item-gif">GIF</div> `)}
-					<img src=${this.media} alt=${this.description ?? this.media} @click=${this.openInFullScreen} />
+					<button
+						type="button"
+						class="discord-media-gallery-open"
+						aria-label=${ifDefined(this.description ? undefined : 'Image')}
+						?inert=${hidden}
+						@click=${this.openInFullScreen}
+					>
+						<img src=${this.media} alt=${this.description ?? ''} />
+					</button>
 				`
 			)}
 		`;

@@ -151,7 +151,7 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 						display: flex;
 						gap: 4px;
 
-						button.btn {
+						.btn {
 							height: auto;
 							min-height: unset;
 							min-width: 30px;
@@ -162,13 +162,14 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 						}
 					}
 
-					button.btn {
+					.btn {
 						z-index: 1002;
 					}
 				}
 			}
 
-			button.btn {
+			.btn {
+				box-sizing: border-box;
 				display: flex;
 				cursor: pointer;
 				justify-content: center;
@@ -185,10 +186,11 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 					color 0.2s ease-in-out,
 					background-color 0.2s ease-in-out;
 
-				a {
-					display: contents;
-					color: inherit;
-					text-decoration: none;
+				text-decoration: none;
+
+				&:focus-visible {
+					outline: 2px solid #00a8fc;
+					outline-offset: 2px;
 				}
 
 				&:hover {
@@ -277,6 +279,12 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 							opacity: 1;
 						}
 
+						&:focus-visible {
+							opacity: 1;
+							outline: 2px solid #00a8fc;
+							outline-offset: -2px;
+						}
+
 						img,
 						video {
 							width: 100%;
@@ -292,6 +300,7 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 				header :where(.author-info, .group-buttons-container),
 				main button {
 					opacity: 0;
+					visibility: hidden;
 					pointer-events: none !important;
 				}
 
@@ -336,18 +345,16 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 			nav,
 			header :where(.author-info, .group-buttons-container),
 			main button {
-				transition: opacity 100ms ease-in-out;
+				/* Hidden controls also leave the tab order: visibility flips once the fade ends. */
+				transition:
+					opacity 100ms ease-in-out,
+					visibility 100ms ease-in-out;
 			}
 
 			&.isOnlyOne {
-				main .btn {
-					opacity: 0;
-					pointer-events: none !important;
-				}
-
+				main .btn,
 				nav {
-					opacity: 0;
-					pointer-events: none !important;
+					visibility: hidden;
 				}
 			}
 		}
@@ -369,7 +376,7 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 					gap: 4px;
 				}
 
-				button.btn {
+				.btn {
 					min-height: 32px;
 					min-width: 32px;
 				}
@@ -641,7 +648,8 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 
 	@consume({ context: mediaItemsContext, subscribe: true })
 	@state()
-	public mediaItems: Pick<DiscordMediaGalleryItem, 'height' | 'media' | 'mimeType' | 'width'>[];
+	public mediaItems: (Partial<Pick<DiscordMediaGalleryItem, 'description'>> &
+		Pick<DiscordMediaGalleryItem, 'height' | 'media' | 'mimeType' | 'width'>)[];
 
 	@consume({ context: messageProfile, subscribe: true })
 	public profile: Profile | undefined;
@@ -805,7 +813,7 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 								hidden: !this.profile
 							})}
 						>
-							<img width="40" height="40" src=${ifDefined(this.profile?.avatar)} alt="avatar" />
+							<img width="40" height="40" src=${ifDefined(this.profile?.avatar)} alt="" />
 							<div>
 								${when(
 									this.profile,
@@ -833,7 +841,7 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 								${when(
 									!isVideo,
 									() =>
-										html`<button class="btn" @click=${this.zoomIn}>
+										html`<button type="button" class="btn" aria-label="Zoom in" @click=${this.zoomIn}>
 											<svg
 												aria-hidden="true"
 												role="img"
@@ -858,32 +866,30 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 											</svg>
 										</button>`
 								)}
-								<button class="btn">
-									<a href=${currentItemSlot.media} target="_blank">
-										<svg
-											aria-hidden="true"
-											role="img"
-											xmlns="http://www.w3.org/2000/svg"
-											width="16"
-											height="16"
-											fill="none"
-											viewBox="0 0 24 24"
-										>
-											<path
-												fill="currentColor"
-												d="M15 2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V4.41l-4.3 4.3a1 1 0 1 1-1.4-1.42L19.58 3H16a1 1 0 0 1-1-1Z"
-												class=""
-											></path>
-											<path
-												fill="currentColor"
-												d="M5 2a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-6a1 1 0 1 0-2 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6a1 1 0 1 0 0-2H5Z"
-												class=""
-											></path>
-										</svg>
-									</a>
-								</button>
+								<a class="btn" href=${currentItemSlot.media} target="_blank" rel="noopener noreferrer" aria-label="Open in browser">
+									<svg
+										aria-hidden="true"
+										role="img"
+										xmlns="http://www.w3.org/2000/svg"
+										width="16"
+										height="16"
+										fill="none"
+										viewBox="0 0 24 24"
+									>
+										<path
+											fill="currentColor"
+											d="M15 2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V4.41l-4.3 4.3a1 1 0 1 1-1.4-1.42L19.58 3H16a1 1 0 0 1-1-1Z"
+											class=""
+										></path>
+										<path
+											fill="currentColor"
+											d="M5 2a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-6a1 1 0 1 0-2 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6a1 1 0 1 0 0-2H5Z"
+											class=""
+										></path>
+									</svg>
+								</a>
 							</div>
-							<button class="btn" @click=${this.close}>
+							<button type="button" class="btn" aria-label="Close" @click=${this.close}>
 								<svg
 									aria-hidden="true"
 									role="img"
@@ -904,7 +910,7 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 					</header>
 					<main>
 						<div class="button-container">
-							<button @click=${this.prevSlot} class="btn">
+							<button type="button" class="btn" aria-label="Previous" @click=${this.prevSlot}>
 								<svg
 									aria-hidden="true"
 									role="img"
@@ -944,14 +950,14 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 											@click=${this.handleImageClick}
 											draggable="false"
 											src=${currentItemSlot.media}
-											alt=${currentItemSlot.media}
+											alt=${currentItemSlot.description ?? ''}
 											class="current-image-preview"
 										/>`
 								)
 							)}
 						</div>
 						<div class="button-container">
-							<button @click=${this.nextSlot} class="btn">
+							<button type="button" class="btn" aria-label="Next" @click=${this.nextSlot}>
 								<svg
 									aria-hidden="true"
 									role="img"
@@ -975,13 +981,16 @@ export class DiscordMediaFullscreenPreviewer extends LitElement implements Light
 							${this.mediaItems.map((item, idx) => {
 								const isVideo = DiscordMediaGalleryItem.isVideo(item.media, item.mimeType);
 								return html`<button
+									type="button"
+									aria-label=${`${isVideo ? 'Video' : 'Image'} ${idx + 1} of ${this.mediaItems.length}`}
+									aria-current=${ifDefined(this.currentSlot === idx ? 'true' : undefined)}
 									@click=${() => this.setCurrentSlot(idx)}
 									class=${classMap({ selected: this.currentSlot === idx })}
 								>
 									${when(
 										isVideo,
-										() => html`<video src=${item.media} alt=${item.media}></video>`,
-										() => html`<img src=${item.media} alt=${item.media} />`
+										() => html`<video src=${item.media}></video>`,
+										() => html`<img src=${item.media} alt="" />`
 									)}
 								</button>`;
 							})}
