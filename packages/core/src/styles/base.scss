@@ -570,6 +570,13 @@ discord-embed + discord-attachments[slot='components'] {
 	--discord-components-column-margin-top: 4px;
 }
 
+// A forward's components have no text above them. The column learns it is in a forward from a
+// context, which needs JavaScript; this gives server-rendered markup the same margin without it.
+// Columns in a container get theirs from the container.
+discord-forwarded-message discord-components-column:not(discord-container > *) {
+	margin-top: var(--discord-components-column-margin-top, 0px);
+}
+
 discord-embed {
 	.discord-code-block-pre {
 		--background-color: color-mix(in oklab, hsl(230 calc(1 * 6.383%) 18.431% /1) 100%, #000 0%);
