@@ -39,8 +39,9 @@ export class DiscordMessage extends LitElement implements LightTheme {
 			-ms-flex: 0 0 auto;
 			flex: 0 0 auto;
 			min-height: 1.375rem;
-			padding-left: 1em;
-			padding-right: 48px;
+			/* A forward sets these to 0, as the is-in-forwarded-message attribute does once the context resolves. */
+			padding-left: var(--discord-message-padding-left, 1em);
+			padding-right: var(--discord-message-padding-right, 48px);
 			margin-top: inherit;
 			margin-bottom: inherit;
 			line-height: 16px;
@@ -163,6 +164,11 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 		.discord-message-body-only-indent {
 			width: 56px;
+		}
+
+		/* The hover timestamp in the gutter of a message without a header, which a forward hides. */
+		.discord-message-timestamp-hover {
+			display: var(--discord-message-gutter-display, block);
 		}
 
 		:host(:hover) .discord-message-timestamp-hover::before {
@@ -376,6 +382,14 @@ export class DiscordMessage extends LitElement implements LightTheme {
 	 */
 	@property({ type: Boolean })
 	public edited = false;
+
+	/**
+	 * Whether the message has no text of its own, only attachments, embeds or components. Server
+	 * rendering cannot see the children, so it uses this to put "(edited)" under them, as Discord does.
+	 * In the browser the children decide.
+	 */
+	@property({ type: Boolean, attribute: 'no-text' })
+	public noText = false;
 
 	/**
 	 * The message author's primary role color. Can be any [CSS color value](https://www.w3schools.com/cssref/css_colors_legal.asp).
@@ -647,11 +661,10 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 	/**
 	 * Whether the message has text of its own, rather than only embeds, attachments or components.
-	 * The server renderer cannot see the children, so it keeps "(edited)" next to the text and the
-	 * client moves it once it renders.
+	 * The server renderer cannot see the children, so it goes by {@link noText}.
 	 */
 	private hasText(): boolean {
-		if (isServer) return true;
+		if (isServer) return !this.noText;
 		return [...this.childNodes].some((node) =>
 			node.nodeType === Node.TEXT_NODE ? Boolean(node.textContent?.trim()) : node instanceof Element && !node.hasAttribute('slot')
 		);

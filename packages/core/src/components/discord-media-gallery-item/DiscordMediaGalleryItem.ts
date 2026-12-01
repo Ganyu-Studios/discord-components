@@ -139,14 +139,6 @@ export class DiscordMediaGalleryItem extends LitElement {
 	@property({ type: Boolean, reflect: true })
 	public spoiler = false;
 
-	/**
-	 * Set by the spoiler cover once it is revealed.
-	 *
-	 * @internal
-	 */
-	@property({ type: Boolean, attribute: 'spoiler-revealed' })
-	public spoilerRevealed = false;
-
 	@property({ type: Number })
 	public width?: number;
 
@@ -203,19 +195,18 @@ export class DiscordMediaGalleryItem extends LitElement {
 
 		const isOnlyOne = this.mediaItems.length === 1;
 
+		// A lone video plays inline. The video attachment has no spoiler of its own, so the cover goes
+		// in front of it here, as for the other items.
 		if (isOnlyOne && isVideo) {
-			return html`<discord-video-attachment
-				href=${this.media}
-				spoiler=${this.spoiler}
-				description=${this.description}
-				class="no-top-margin"
-				width=${ifDefined(this.width)}
-				height=${ifDefined(this.height)}
-			></discord-video-attachment>`;
+			return html`${DiscordMediaSpoileableCover.inject(this.spoiler)}<discord-video-attachment
+					href=${this.media}
+					spoiler=${this.spoiler}
+					description=${this.description}
+					class="no-top-margin"
+					width=${ifDefined(this.width)}
+					height=${ifDefined(this.height)}
+				></discord-video-attachment>`;
 		}
-
-		// Hidden behind a spoiler, the media is out of reach until the cover is revealed.
-		const hidden = this.spoiler && !this.spoilerRevealed;
 
 		return html`
 			${DiscordMediaSpoileableCover.inject(this.spoiler)}
@@ -226,7 +217,6 @@ export class DiscordMediaGalleryItem extends LitElement {
 						type="button"
 						class="discord-media-gallery-open discord-media-gallery-video-container"
 						aria-label=${this.description || 'Video'}
-						?inert=${hidden}
 						@click=${this.openInFullScreen}
 					>
 						<video src=${this.media}></video>
@@ -239,7 +229,6 @@ export class DiscordMediaGalleryItem extends LitElement {
 						type="button"
 						class="discord-media-gallery-open"
 						aria-label=${ifDefined(this.description ? undefined : 'Image')}
-						?inert=${hidden}
 						@click=${this.openInFullScreen}
 					>
 						<img src=${this.media} alt=${this.description ?? ''} />

@@ -12,7 +12,9 @@ export class DiscordReaction extends LitElement implements LightTheme {
 	 * @internal
 	 */
 	public static override readonly styles = css`
-		:host > *:first-child {
+		/* By class: server rendering puts a <style> first in the shadow root, so a :first-child
+		   selector styled that instead. */
+		:host > .discord-reaction-inner {
 			border-radius: 0.5rem;
 			cursor: pointer;
 			flex-shrink: 0;
@@ -25,24 +27,24 @@ export class DiscordReaction extends LitElement implements LightTheme {
 			border: 1px solid var(--border-color, transparent);
 		}
 
-		:host([light-theme]) > *:first-child {
+		:host([light-theme]) > .discord-reaction-inner {
 			--background-color: hsl(240 calc(1 * 4%) 60.784% /0.1607843137254902);
 		}
 
-		:host > *:first-child:hover {
+		:host > .discord-reaction-inner:hover {
 			--background-color: hsl(240 calc(1 * 4%) 60.784% /0.1607843137254902);
 		}
 
-		:host([light-theme]:not([reacted])) > *:first-child:hover {
+		:host([light-theme]:not([reacted])) > .discord-reaction-inner:hover {
 			--border-color: hsl(0 calc(1 * 0%) 0% /0.2);
 		}
 
-		:host([reacted]) > *:first-child {
+		:host([reacted]) > .discord-reaction-inner {
 			background-color: rgba(88, 101, 242, 0.15);
 			border-color: #5865f2;
 		}
 
-		:host([light-theme][reacted]) > *:first-child {
+		:host([light-theme][reacted]) > .discord-reaction-inner {
 			background-color: #e7e9fd;
 		}
 

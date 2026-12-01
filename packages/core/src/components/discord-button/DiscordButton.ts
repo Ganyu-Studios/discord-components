@@ -15,7 +15,9 @@ export class DiscordButton extends LitElement {
 	 * @internal
 	 */
 	public static override readonly styles = css`
-		:host > *:first-child {
+		/* The button or link, by name: server rendering puts a <style> first in the shadow root, so a
+		   :first-child selector styled that instead. */
+		:host > :is(button, a) {
 			display: flex;
 			justify-content: center;
 			align-items: center;
@@ -51,8 +53,8 @@ export class DiscordButton extends LitElement {
 			margin-left: 8px;
 		}
 
-		:host([small]) > *:first-child,
-		:host > *:first-child.is-in-container {
+		:host([small]) > :is(button, a),
+		:host > :is(button, a).is-in-container {
 			height: 32px;
 			line-height: 18px;
 			min-height: 32px;

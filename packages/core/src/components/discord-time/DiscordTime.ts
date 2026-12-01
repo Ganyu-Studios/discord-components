@@ -3,7 +3,7 @@
  * This file is based on
  * https://github.com/ItzDerock/discord-components/tree/main/packages/core/src/components/discord-time/
  */
-import { css, html, LitElement, type PropertyValues } from 'lit';
+import { css, html, isServer, LitElement, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { cachedDateTimeFormat } from '../../util.js';
 
@@ -128,6 +128,21 @@ export class DiscordTime extends LitElement {
 		const formatted = formatter.format(-rounded, unitTarget);
 
 		return [formatted, nextUpdateIn];
+	}
+
+	/**
+	 * Server rendering has no viewer to take the time zone from, so it writes the time in UTC, said
+	 * so, and relative times as of rendering. The browser replaces it with the viewer's local time.
+	 */
+	protected override willUpdate(changed: PropertyValues<this>): void {
+		if (!isServer || !this.timestamp || !(changed.has('timestamp') || changed.has('format'))) return;
+		if (this.format === 'R') {
+			this.resultTime = this.getRelativeTime(this.timestamp)[0];
+			return;
+		}
+
+		const options = { ...DATE_TYPE_FORMATS[this.format], timeZone: 'UTC' } as Intl.DateTimeFormatOptions;
+		this.resultTime = `${cachedDateTimeFormat(undefined, options).format(new Date(this.timestamp * 1_000))} UTC`;
 	}
 
 	public override connectedCallback() {

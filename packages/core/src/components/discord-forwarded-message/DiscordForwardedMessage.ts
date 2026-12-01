@@ -17,6 +17,12 @@ export class DiscordForwardedMessage extends LitElement implements LightTheme {
 	public static override readonly styles = css`
 		:host {
 			white-space: normal !important;
+			/* The forwarded message has no gutter or side padding (see DiscordMessage). Inherited
+			   properties also reach it in server-rendered markup, where it cannot learn from its context
+			   that it is in a forward. */
+			--discord-message-gutter-display: none;
+			--discord-message-padding-left: 0;
+			--discord-message-padding-right: 0;
 		}
 
 		.discord-message-container {

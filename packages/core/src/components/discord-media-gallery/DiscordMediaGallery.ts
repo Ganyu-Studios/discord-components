@@ -21,12 +21,16 @@ export class DiscordMediaGallery extends LitElement {
 			gap: 4px;
 			border-radius: 6px;
 			overflow: hidden;
-			width: min(100%, 600px);
+			/* A definite width. As min(100%, 600px) it depended on the host, which is fit-content and so
+			   depends on it: a cycle each engine resolved its own way, down to 8px for six images in Firefox. */
+			width: 600px;
+			max-width: 100%;
 			align-items: stretch;
 			justify-content: stretch;
 		}
 		:host {
 			width: fit-content;
+			max-width: 100%;
 			height: fit-content;
 		}
 
@@ -105,6 +109,8 @@ export class DiscordMediaGallery extends LitElement {
 
 		.open-in-fullscreen-container {
 			display: grid;
+			/* One column as wide as the host, so the wrapper's max-width: 100% caps it on narrow screens. */
+			grid-template-columns: minmax(0, 1fr);
 		}
 	`;
 
