@@ -1,7 +1,7 @@
 // The dialog listens to clicks only to close on its backdrop; Escape closes it natively.
 
 import { consume } from '@lit/context';
-import { createPopper, type Instance as PopperInstance } from '@popperjs/core';
+import type { createPopper as CreatePopper, Instance as PopperInstance } from '@popperjs/core';
 import { LitElement, html, isServer, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -26,6 +26,18 @@ import {
 	TextFileMaximizeSvg,
 	TextFileMoreSvg
 } from '../svgs/TextFilePreview.js';
+
+let createPopper: typeof CreatePopper | undefined;
+
+/**
+ * Popper places the popups, which only open on a click, so it loads with the preview instead of
+ * with every transcript.
+ */
+async function loadPopper(): Promise<typeof CreatePopper> {
+	const module = await import('@popperjs/core');
+	createPopper = module.createPopper;
+	return createPopper;
+}
 
 let languageList: string[] | undefined;
 
@@ -272,6 +284,8 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 	public override connectedCallback() {
 		super.connectedCallback();
 		if (!isServer && !highlighter()) void this.highlightOnceLoaded();
+		// Ready before the first popup opens, so it is placed right away.
+		if (!isServer && !createPopper) void loadPopper();
 	}
 
 	/**
@@ -333,7 +347,7 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 			if (this.fullView && dialog && !dialog.open) dialog.showModal();
 		}
 
-		if (changed.has('popup')) this.showPopup();
+		if (changed.has('popup')) void this.showPopup();
 	}
 
 	private isPopupOpen(kind: Popup, place: Place) {
@@ -374,7 +388,7 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 		return anchor && popup ? { anchor, popup } : null;
 	}
 
-	private showPopup() {
+	private async showPopup() {
 		const elements = this.popupElements();
 		if (!elements) return;
 		const { anchor, popup } = elements;
@@ -385,7 +399,11 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 			(popup as HTMLElement & { showPopover(options?: { source?: HTMLElement }): void }).showPopover({ source: anchor });
 		}
 
-		this.popper = createPopper(anchor, popup, {
+		const create = createPopper ?? (await loadPopper());
+		// Closed or replaced while Popper loaded.
+		if (this.popupElements()?.popup !== popup) return;
+
+		this.popper = create(anchor, popup, {
 			placement: 'top-end',
 			strategy: 'fixed',
 			modifiers: [

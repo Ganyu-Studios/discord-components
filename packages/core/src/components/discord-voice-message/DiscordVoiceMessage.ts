@@ -5,8 +5,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { ref } from 'lit/directives/ref.js';
 import { when } from 'lit/directives/when.js';
-import { inflate } from 'pako';
-import WaveSurfer from 'wavesurfer.js';
+import type { inflate as Inflate } from 'pako';
 import type { LightTheme } from '../../types.js';
 import { DiscordMediaAttachmentStyles } from '../_private/DiscordMediaAttachmentStyles.js';
 import { DiscordMediaLifecycle } from '../_private/DiscordMediaLifecycle.js';
@@ -252,7 +251,7 @@ export class DiscordVoiceMessage extends DiscordMediaLifecycle implements LightT
 		return bytes;
 	}
 
-	private createPeaksFromRawDiscordWaveform(base64: string) {
+	private createPeaksFromRawDiscordWaveform(base64: string, inflate: typeof Inflate) {
 		const compressed = this.createBufferFromBase64(base64);
 		let decompressed: Uint8Array<ArrayBufferLike>;
 		try {
@@ -325,6 +324,18 @@ export class DiscordVoiceMessage extends DiscordMediaLifecycle implements LightT
 	public peaks?: string;
 
 	public override firstUpdated(): void {
+		void this.createWaveform();
+	}
+
+	/**
+	 * Draw the waveform. wavesurfer.js, and pako for Discord's compressed waveforms, only matter to
+	 * voice messages, so they load on demand instead of with every transcript.
+	 */
+	private async createWaveform() {
+		const [{ default: WaveSurfer }, pako] = await Promise.all([import('wavesurfer.js'), this.waveform ? import('pako') : undefined]);
+		// Removed while the libraries loaded: nothing to draw into.
+		if (!this.isConnected) return;
+
 		const colors = this.getCurrentWaveColor();
 
 		this.wavesurfer = WaveSurfer.create({
@@ -341,7 +352,9 @@ export class DiscordVoiceMessage extends DiscordMediaLifecycle implements LightT
 			fetchParams: {
 				mode: 'no-cors'
 			},
-			peaks: (this.waveform && this.createPeaksFromRawDiscordWaveform(this.waveform)) ?? (this.peaks && JSON.parse(this.peaks)),
+			peaks:
+				(this.waveform && pako && this.createPeaksFromRawDiscordWaveform(this.waveform, pako.inflate)) ??
+				(this.peaks && JSON.parse(this.peaks)),
 			backend: 'MediaElement',
 			height: 24,
 			dragToSeek: true
