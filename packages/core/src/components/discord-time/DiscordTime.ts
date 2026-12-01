@@ -5,6 +5,7 @@
  */
 import { css, html, LitElement, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { cachedDateTimeFormat } from '../../util.js';
 
 const DATE_TYPE_FORMATS = {
 	t: { timeStyle: 'short' },
@@ -77,7 +78,7 @@ export class DiscordTime extends LitElement {
 			}
 
 			const date = new Date(this.timestamp * 1_000);
-			this.resultTime = date.toLocaleString(undefined, DATE_TYPE_FORMATS[this.format]);
+			this.resultTime = cachedDateTimeFormat(undefined, DATE_TYPE_FORMATS[this.format]).format(date);
 		});
 	}
 
