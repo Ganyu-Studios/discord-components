@@ -4,13 +4,13 @@
  */
 
 import { consume } from '@lit/context';
-import { html, isServer, LitElement } from 'lit';
+import { html, isServer, LitElement, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { LightTheme } from '../../types.js';
 import { escapeCode, highlighter, loadHighlighter } from '../_private/highlight.js';
-import { resetServerRenderedRoot } from '../_private/serverRenderedRoot.js';
+import { clearServerRender, hasServerRender } from '../_private/serverRenderedRoot.js';
 import { messagesLightTheme } from '../discord-messages/DiscordMessages.js';
 
 @customElement('discord-code-block')
@@ -23,9 +23,14 @@ export class DiscordCodeBlock extends LitElement implements LightTheme {
 	protected override createRenderRoot() {
 		// The server's output is already highlighted: keep it until the client can highlight too,
 		// instead of swapping it for uncolored code in between.
-		this.keepsServerRender = !isServer && Boolean(this.shadowRoot?.hasChildNodes()) && !highlighter();
-		if (!this.keepsServerRender) resetServerRenderedRoot(this, true);
+		this.keepsServerRender = hasServerRender(this) && !highlighter();
+		if (!this.keepsServerRender) clearServerRender(this);
 		return this;
+	}
+
+	protected override shouldUpdate(changed: PropertyValues): boolean {
+		// Rendering into the light DOM would add a second copy next to the server's.
+		return !this.keepsServerRender && super.shouldUpdate(changed);
 	}
 
 	public override connectedCallback() {
@@ -40,7 +45,7 @@ export class DiscordCodeBlock extends LitElement implements LightTheme {
 		await loadHighlighter();
 		if (this.keepsServerRender) {
 			this.keepsServerRender = false;
-			resetServerRenderedRoot(this, true);
+			clearServerRender(this);
 		}
 
 		this.requestUpdate();

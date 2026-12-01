@@ -10,7 +10,7 @@ import { createRef, ref } from 'lit/directives/ref.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { LightTheme } from '../../types.js';
 import { escapeCode, highlighter, loadHighlighter } from '../_private/highlight.js';
-import { resetServerRenderedRoot } from '../_private/serverRenderedRoot.js';
+import { clearServerRender, hasServerRender } from '../_private/serverRenderedRoot.js';
 import '../discord-link/DiscordLink.js';
 import { messagesLightTheme } from '../discord-messages/DiscordMessages.js';
 import AttachmentDownloadButton, {
@@ -276,9 +276,14 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 	protected override createRenderRoot() {
 		// The server's output is already highlighted: keep it until the client can highlight too,
 		// instead of swapping it for uncolored text in between.
-		this.keepsServerRender = !isServer && Boolean(this.shadowRoot?.hasChildNodes()) && !highlighter();
-		if (!this.keepsServerRender) resetServerRenderedRoot(this, true);
+		this.keepsServerRender = hasServerRender(this) && !highlighter();
+		if (!this.keepsServerRender) clearServerRender(this);
 		return this;
+	}
+
+	protected override shouldUpdate(changed: PropertyValues): boolean {
+		// Rendering into the light DOM would add a second copy next to the server's.
+		return !this.keepsServerRender && super.shouldUpdate(changed);
 	}
 
 	public override connectedCallback() {
@@ -295,7 +300,7 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 		await loadHighlighter();
 		if (this.keepsServerRender) {
 			this.keepsServerRender = false;
-			resetServerRenderedRoot(this, true);
+			clearServerRender(this);
 		}
 
 		this.requestUpdate();
