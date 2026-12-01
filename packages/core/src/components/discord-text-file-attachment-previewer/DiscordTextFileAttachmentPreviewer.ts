@@ -2,7 +2,6 @@
 
 import { consume } from '@lit/context';
 import { createPopper, type Instance as PopperInstance } from '@popperjs/core';
-import hljs from 'highlight.js';
 import { LitElement, html, isServer, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -10,6 +9,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { LightTheme } from '../../types.js';
+import { escapeCode, highlighter, loadHighlighter } from '../_private/highlight.js';
 import { resetServerRenderedRoot } from '../_private/serverRenderedRoot.js';
 import '../discord-link/DiscordLink.js';
 import { messagesLightTheme } from '../discord-messages/DiscordMessages.js';
@@ -27,7 +27,16 @@ import {
 	TextFileMoreSvg
 } from '../svgs/TextFilePreview.js';
 
-const getAllLanguages = () => {
+let languageList: string[] | undefined;
+
+/**
+ * Every language and alias highlight.js knows, for the language selector. Empty until it loads.
+ */
+const allLanguages = (): string[] => {
+	const hljs = highlighter();
+	if (!hljs) return [];
+	if (languageList) return languageList;
+
 	const languages = new Set<string>();
 
 	for (const language of hljs.listLanguages()) {
@@ -40,10 +49,9 @@ const getAllLanguages = () => {
 		}
 	}
 
-	return [...languages].sort((a, b) => a.localeCompare(b));
+	languageList = [...languages].sort((a, b) => a.localeCompare(b));
+	return languageList;
 };
-
-const allLanguages = getAllLanguages();
 
 /**
  * Lines shown before "show more", when the size cannot be measured (server rendering).
@@ -86,6 +94,9 @@ function splitHighlightedLines(highlighted: string): string[] {
  */
 function languageLabel(language: string | undefined): string {
 	if (!language) return 'Plain Text';
+	const hljs = highlighter();
+	// Until highlight.js loads, its name for the language is not known: show the language as given.
+	if (!hljs) return language === 'plaintext' ? 'Plain text' : language.charAt(0).toUpperCase() + language.slice(1);
 	const name = hljs.getLanguage(language)?.name;
 	if (!name) return language.toUpperCase();
 
@@ -240,9 +251,40 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 
 	private readonly inputRef = createRef<HTMLInputElement>();
 
+	/**
+	 * Whether the highlighted preview the server rendered is still shown, until highlight.js loads.
+	 */
+	private keepsServerRender = false;
+
+	/**
+	 * Whether {@link lines} came out of highlight.js, rather than the plain stand-in shown before it loads.
+	 */
+	private linesHighlighted = false;
+
 	protected override createRenderRoot() {
-		resetServerRenderedRoot(this, true);
+		// The server's output is already highlighted: keep it until the client can highlight too,
+		// instead of swapping it for uncolored text in between.
+		this.keepsServerRender = !isServer && Boolean(this.shadowRoot?.hasChildNodes()) && !highlighter();
+		if (!this.keepsServerRender) resetServerRenderedRoot(this, true);
 		return this;
+	}
+
+	public override connectedCallback() {
+		super.connectedCallback();
+		if (!isServer && !highlighter()) void this.highlightOnceLoaded();
+	}
+
+	/**
+	 * Load highlight.js, then render the highlighted version in place of the server's or the plain one.
+	 */
+	private async highlightOnceLoaded() {
+		await loadHighlighter();
+		if (this.keepsServerRender) {
+			this.keepsServerRender = false;
+			resetServerRenderedRoot(this, true);
+		}
+
+		this.requestUpdate();
 	}
 
 	/**
@@ -266,10 +308,13 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 	}
 
 	protected override willUpdate(changed: PropertyValues): void {
-		if (changed.has('content') || changed.has('language') || this.lines.length === 0) {
-			const language = this.language && hljs.getLanguage(this.language) ? this.language : 'plaintext';
+		const hljs = highlighter();
+		if (changed.has('content') || changed.has('language') || this.lines.length === 0 || (hljs && !this.linesHighlighted)) {
+			const language = this.language && hljs?.getLanguage(this.language) ? this.language : 'plaintext';
 			const content = (this.content ?? '').replaceAll(/\r\n?/g, '\n').replace(/\n$/, '');
-			this.lines = splitHighlightedLines(hljs.highlight(content, { language }).value);
+			// Until highlight.js loads, the lines show uncolored.
+			this.lines = splitHighlightedLines(hljs ? hljs.highlight(content, { language }).value : escapeCode(content));
+			this.linesHighlighted = Boolean(hljs);
 		}
 
 		if (changed.has('content') || changed.has('wrapText')) this.overflowing = undefined;
@@ -525,7 +570,7 @@ export class DiscordTextFileAttachmentPreviewer extends LitElement implements Li
 				}
 			</label>
 			<ul tabindex="-1">
-				${allLanguages.map((language) => {
+				${allLanguages().map((language) => {
 					if (this.currentSearch && !language.toLowerCase().includes(this.currentSearch)) return null;
 					shown++;
 					return html`<li>

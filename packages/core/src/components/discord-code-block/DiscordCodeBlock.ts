@@ -4,19 +4,45 @@
  */
 
 import { consume } from '@lit/context';
-import hljs from 'highlight.js';
-import { html, LitElement } from 'lit';
+import { html, isServer, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { LightTheme } from '../../types.js';
+import { escapeCode, highlighter, loadHighlighter } from '../_private/highlight.js';
 import { resetServerRenderedRoot } from '../_private/serverRenderedRoot.js';
 import { messagesLightTheme } from '../discord-messages/DiscordMessages.js';
 
 @customElement('discord-code-block')
 export class DiscordCodeBlock extends LitElement implements LightTheme {
+	/**
+	 * Whether the highlighted code the server rendered is still shown, until highlight.js loads.
+	 */
+	private keepsServerRender = false;
+
 	protected override createRenderRoot() {
-		resetServerRenderedRoot(this, true);
+		// The server's output is already highlighted: keep it until the client can highlight too,
+		// instead of swapping it for uncolored code in between.
+		this.keepsServerRender = !isServer && Boolean(this.shadowRoot?.hasChildNodes()) && !highlighter();
+		if (!this.keepsServerRender) resetServerRenderedRoot(this, true);
 		return this;
+	}
+
+	public override connectedCallback() {
+		super.connectedCallback();
+		if (!isServer && !highlighter()) void this.highlightOnceLoaded();
+	}
+
+	/**
+	 * Load highlight.js, then render the highlighted version in place of the server's or the plain one.
+	 */
+	private async highlightOnceLoaded() {
+		await loadHighlighter();
+		if (this.keepsServerRender) {
+			this.keepsServerRender = false;
+			resetServerRenderedRoot(this, true);
+		}
+
+		this.requestUpdate();
 	}
 
 	@property()
@@ -33,10 +59,11 @@ export class DiscordCodeBlock extends LitElement implements LightTheme {
 	public lightTheme = false;
 
 	public override render() {
-		// check if hljs has the language
-		const language = this.language ? (hljs.getLanguage(this.language) ? this.language : 'plaintext') : 'plaintext';
+		// Until highlight.js loads, the code shows uncolored in the same box.
+		const hljs = highlighter();
+		const language = this.language && hljs?.getLanguage(this.language) ? this.language : 'plaintext';
 
-		const parsed = unsafeHTML(hljs.highlight(this.code, { language }).value);
+		const parsed = unsafeHTML(hljs ? hljs.highlight(this.code ?? '', { language }).value : escapeCode(this.code ?? ''));
 
 		return html`<div class="discord-code-block-pre discord-code-block-pre--multiline language">
 			<code class=${`hljs language-${language}`}>${parsed}</code>
