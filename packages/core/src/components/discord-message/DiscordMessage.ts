@@ -39,8 +39,9 @@ export class DiscordMessage extends LitElement implements LightTheme {
 			-ms-flex: 0 0 auto;
 			flex: 0 0 auto;
 			min-height: 1.375rem;
-			padding-left: 1em;
-			padding-right: 48px;
+			/* A forward sets these to 0, as the is-in-forwarded-message attribute does once the context resolves. */
+			padding-left: var(--discord-message-padding-left, 1em);
+			padding-right: var(--discord-message-padding-right, 48px);
 			margin-top: inherit;
 			margin-bottom: inherit;
 			line-height: 16px;
@@ -163,6 +164,11 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 		.discord-message-body-only-indent {
 			width: 56px;
+		}
+
+		/* The hover timestamp in the gutter of a message without a header, which a forward hides. */
+		.discord-message-timestamp-hover {
+			display: var(--discord-message-gutter-display, block);
 		}
 
 		:host(:hover) .discord-message-timestamp-hover::before {
