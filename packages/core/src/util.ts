@@ -102,6 +102,27 @@ const clampToOnlyDate = (date: Date): Date => {
 const PMRegex = /p\.?\s?m\.?$/;
 const AMRegex = /a\.?\s?m\.?$/;
 
+const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * A shared `Intl.DateTimeFormat` for a locale and options. `toLocaleDateString` and its siblings
+ * build a new one on every call, which made formatting dates a large share of rendering a long
+ * transcript. With the same options, `format()` returns exactly what they do.
+ *
+ * @param locale - The locale, or undefined for the runtime default
+ * @param options - The format options
+ */
+export function cachedDateTimeFormat(locale: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+	const key = `${locale ?? ''}|${JSON.stringify(options)}`;
+	let format = dateTimeFormats.get(key);
+	if (!format) {
+		format = new Intl.DateTimeFormat(locale, options);
+		dateTimeFormats.set(key, format);
+	}
+
+	return format;
+}
+
 /**
  * The page's language, so dates follow the transcript rather than the viewer's browser. Undefined
  * while server rendering or when the page sets no `lang`, which falls back to the runtime default.
@@ -126,8 +147,8 @@ export function dateFormatter(date: Date | string, allowWeekday = false, withTim
 	const isYesterday = clampToOnlyDate(inputDate).getTime() === clampToOnlyDate(today).getTime() - DAY;
 	const isToday = clampToOnlyDate(inputDate).getTime() === clampToOnlyDate(today).getTime();
 
-	const hour = inputDate
-		.toLocaleTimeString(locale, { hour: 'numeric', minute: 'numeric', hour12: true })
+	const hour = cachedDateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', hour12: true })
+		.format(inputDate)
 		.replace(PMRegex, 'PM')
 		.replace(AMRegex, 'AM');
 
@@ -153,10 +174,9 @@ export function dateFormatter(date: Date | string, allowWeekday = false, withTim
 	};
 
 	if (isSameWeek(today)) {
-		const options: Intl.DateTimeFormatOptions = { weekday: 'long' };
-		return capitalize(inputDate.toLocaleDateString(locale, options));
+		return capitalize(cachedDateTimeFormat(locale, { weekday: 'long' }).format(inputDate));
 	}
 
-	const day = inputDate.toLocaleDateString(locale, { year: 'numeric', month: 'numeric', day: 'numeric' });
+	const day = cachedDateTimeFormat(locale, { year: 'numeric', month: 'numeric', day: 'numeric' }).format(inputDate);
 	return withTime ? `${day} ${hour}` : day;
 }
