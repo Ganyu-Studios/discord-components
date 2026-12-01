@@ -1,4 +1,4 @@
-import { css, type CSSResult, html, LitElement, unsafeCSS } from 'lit';
+import { css, type CSSResult, html, isServer, LitElement, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
 import '../discord-custom-emoji/DiscordCustomEmoji.js';
@@ -127,9 +127,30 @@ export class DiscordMediaSpoileableCover extends LitElement {
 	@property({ type: Boolean, attribute: 'is-revealed', reflect: true })
 	public isRevealed = false;
 
+	public override connectedCallback() {
+		super.connectedCallback();
+		// What the cover hides stays out of the tab order and away from screen readers until it is
+		// revealed: the controls of a file or a container behind it, not only its media.
+		if (!isServer && !this.isRevealed) for (const element of this.covered()) element.toggleAttribute('inert', true);
+	}
+
+	/**
+	 * The elements the cover hides: everything after it, as its styles blur, except the fullscreen
+	 * previewer, which opens once it is revealed.
+	 */
+	private covered(): Element[] {
+		const covered: Element[] = [];
+		for (let element = this.nextElementSibling; element; element = element.nextElementSibling) {
+			if (element.localName !== 'discord-media-fullscreen-previewer') covered.push(element);
+		}
+
+		return covered;
+	}
+
 	public async handleReveal(_event: Event) {
 		// The button goes away once revealed: a keyboard user keeps focus on the media it covered.
 		const hadFocus = Boolean(this.shadowRoot?.activeElement);
+		for (const element of this.covered()) element.removeAttribute('inert');
 		this.isRevealed = true;
 
 		// Lets a component that renders the cover in its own shadow root style its revealed state.
@@ -143,13 +164,24 @@ export class DiscordMediaSpoileableCover extends LitElement {
 	}
 
 	/**
-	 * The first focusable element after the cover, which is the media it hid.
+	 * The first focusable element after the cover, which is the media it hid. It looks inside shadow
+	 * roots too: a file's link is a `discord-link` with its anchor in its own shadow root.
 	 */
 	private nextFocusable() {
 		const selector = 'button:not([inert]), a[href], [tabindex]:not([tabindex="-1"])';
-		for (let element = this.nextElementSibling; element; element = element.nextElementSibling) {
-			const target = element.matches(selector) ? element : element.querySelector(selector);
-			if (target instanceof HTMLElement) return target;
+		const find = (root: Element | ShadowRoot): HTMLElement | null => {
+			for (const element of root.children) {
+				if (element instanceof HTMLElement && element.matches(selector)) return element;
+				const found = (element.shadowRoot && find(element.shadowRoot)) || find(element);
+				if (found) return found;
+			}
+
+			return null;
+		};
+
+		for (const element of this.covered()) {
+			const target = element instanceof HTMLElement && element.matches(selector) ? element : find(element);
+			if (target) return target;
 		}
 
 		return null;

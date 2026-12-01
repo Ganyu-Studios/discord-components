@@ -50,26 +50,13 @@ export class DiscordThumbnail extends LitElement {
 	@property({ type: Boolean, reflect: true })
 	public spoiler = false;
 
-	/**
-	 * Set by the spoiler cover once it is revealed.
-	 *
-	 * @internal
-	 */
-	@property({ type: Boolean, attribute: 'spoiler-revealed' })
-	public spoilerRevealed = false;
-
 	@state()
 	private isOpen = false;
 
 	protected override render() {
 		return html`
 			${DiscordMediaSpoileableCover.inject(this.spoiler)}
-			<button
-				type="button"
-				aria-label=${ifDefined(this.description ? undefined : 'Thumbnail')}
-				?inert=${this.spoiler && !this.spoilerRevealed}
-				@click=${() => (this.isOpen = true)}
-			>
+			<button type="button" aria-label=${ifDefined(this.description ? undefined : 'Thumbnail')} @click=${() => (this.isOpen = true)}>
 				<img src=${this.media} alt=${this.description ?? ''} width="85" height="85" draggable="false" />
 			</button>
 			<discord-media-fullscreen-previewer
