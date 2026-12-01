@@ -6,6 +6,7 @@
 import { consume } from '@lit/context';
 import { html, isServer, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { keyed } from 'lit/directives/keyed.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { LightTheme } from '../../types.js';
 import { escapeCode, highlighter, loadHighlighter } from '../_private/highlight.js';
@@ -65,9 +66,15 @@ export class DiscordCodeBlock extends LitElement implements LightTheme {
 
 		const parsed = unsafeHTML(hljs ? hljs.highlight(this.code ?? '', { language }).value : escapeCode(this.code ?? ''));
 
-		return html`<div class="discord-code-block-pre discord-code-block-pre--multiline language">
-			<code class=${`hljs language-${language}`}>${parsed}</code>
-		</div>`;
+		// Keyed on whether it is highlighted, so the highlighted code gets a new box instead of being
+		// written into the plain one. WebKit lays out the message 3.5px taller when the code changes
+		// in place, and a fresh layout puts it back.
+		return keyed(
+			Boolean(hljs),
+			html`<div class="discord-code-block-pre discord-code-block-pre--multiline language">
+				<code class=${`hljs language-${language}`}>${parsed}</code>
+			</div>`
+		);
 	}
 }
 
