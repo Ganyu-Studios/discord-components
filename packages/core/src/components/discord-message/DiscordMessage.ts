@@ -378,6 +378,14 @@ export class DiscordMessage extends LitElement implements LightTheme {
 	public edited = false;
 
 	/**
+	 * Whether the message has no text of its own, only attachments, embeds or components. Server
+	 * rendering cannot see the children, so it uses this to put "(edited)" under them, as Discord does.
+	 * In the browser the children decide.
+	 */
+	@property({ type: Boolean, attribute: 'no-text' })
+	public noText = false;
+
+	/**
 	 * The message author's primary role color. Can be any [CSS color value](https://www.w3schools.com/cssref/css_colors_legal.asp).
 	 */
 	@property({ attribute: 'role-color' })
@@ -647,11 +655,10 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 	/**
 	 * Whether the message has text of its own, rather than only embeds, attachments or components.
-	 * The server renderer cannot see the children, so it keeps "(edited)" next to the text and the
-	 * client moves it once it renders.
+	 * The server renderer cannot see the children, so it goes by {@link noText}.
 	 */
 	private hasText(): boolean {
-		if (isServer) return true;
+		if (isServer) return !this.noText;
 		return [...this.childNodes].some((node) =>
 			node.nodeType === Node.TEXT_NODE ? Boolean(node.textContent?.trim()) : node instanceof Element && !node.hasAttribute('slot')
 		);
