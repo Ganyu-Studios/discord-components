@@ -142,7 +142,7 @@ export class DiscordTime extends LitElement {
 		}
 
 		const options = { ...DATE_TYPE_FORMATS[this.format], timeZone: 'UTC' } as Intl.DateTimeFormatOptions;
-		this.resultTime = `${new Intl.DateTimeFormat(undefined, options).format(new Date(this.timestamp * 1_000))} UTC`;
+		this.resultTime = `${cachedDateTimeFormat(undefined, options).format(new Date(this.timestamp * 1_000))} UTC`;
 	}
 
 	public override connectedCallback() {
