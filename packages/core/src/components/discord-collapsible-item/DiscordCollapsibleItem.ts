@@ -3,6 +3,19 @@ import { customElement, property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
 import ChevronLargeDown from '../svgs/ChevronLargeDown.js';
 
+/* The items waiting to be measured, all in the same frame so they cause a single layout. */
+const pending = new Set<DiscordCollapsibleItem>();
+
+function measurePending() {
+	const items = [...pending].filter((item) => item.isConnected);
+	pending.clear();
+
+	for (const item of items) item.measuring = true;
+	const widths = items.map((item) => item.contentWidth);
+	for (const item of items) item.measuring = false;
+	for (const [index, item] of items.entries()) item.contentWidth = widths[index];
+}
+
 /**
  * An item of a `discord-collapsible`: a label that shows or hides the components in it.
  *
@@ -76,6 +89,30 @@ export class DiscordCollapsibleItem extends LitElement {
 			transform: none;
 		}
 
+		/* The content of a closed item has no size, and a container fits its content, so it would resize
+		   when an item opens or closes. This empty line is as wide as the content, and can still break,
+		   so it does not stop the container from shrinking. The browser sets the width. */
+		.discord-collapsible-item-width::before {
+			content: '. .';
+			display: block;
+			height: 0;
+			overflow: hidden;
+			visibility: hidden;
+			font-size: 0;
+			word-spacing: var(--discord-collapsible-item-width, 600px);
+		}
+
+		.measuring {
+			&::details-content {
+				content-visibility: visible;
+				transition: none;
+			}
+
+			.discord-collapsible-item-content {
+				width: max-content;
+			}
+		}
+
 		.discord-collapsible-item-content {
 			display: flex;
 			flex-direction: column;
@@ -132,12 +169,48 @@ export class DiscordCollapsibleItem extends LitElement {
 	@property({ type: Boolean, reflect: true })
 	public expanded = false;
 
+	/**
+	 * @internal
+	 */
+	public set measuring(value: boolean) {
+		this.renderRoot.querySelector('details')?.classList.toggle('measuring', value);
+	}
+
+	/**
+	 * @internal
+	 */
+	public get contentWidth() {
+		return this.renderRoot.querySelector('.discord-collapsible-item-content')?.getBoundingClientRect().width ?? 0;
+	}
+
+	/**
+	 * @internal
+	 */
+	public set contentWidth(width: number) {
+		if (!width) return;
+		const element = this.renderRoot.querySelector<HTMLElement>('.discord-collapsible-item-width');
+		element?.style.setProperty('--discord-collapsible-item-width', `${Math.ceil(width)}px`);
+	}
+
+	private queueMeasure() {
+		if (pending.size === 0) requestAnimationFrame(measurePending);
+		pending.add(this);
+	}
+
+	/* The slots of server-rendered markup are already filled, so they may not fire slotchange. */
+	protected override async firstUpdated() {
+		this.queueMeasure();
+		await document.fonts?.ready;
+		this.queueMeasure();
+	}
+
 	private handleToggle(event: Event) {
 		this.expanded = (event.currentTarget as HTMLDetailsElement).open;
 	}
 
 	protected override render() {
 		return html`
+			<div class="discord-collapsible-item-width"></div>
 			<details ?open=${this.expanded} @toggle=${this.handleToggle}>
 				<summary>
 					<div class="discord-collapsible-item-text">
@@ -146,7 +219,7 @@ export class DiscordCollapsibleItem extends LitElement {
 					</div>
 					${ChevronLargeDown({ class: 'discord-collapsible-item-chevron' })}
 				</summary>
-				<div class="discord-collapsible-item-content"><slot></slot></div>
+				<div class="discord-collapsible-item-content"><slot @slotchange=${this.queueMeasure}></slot></div>
 			</details>
 		`;
 	}

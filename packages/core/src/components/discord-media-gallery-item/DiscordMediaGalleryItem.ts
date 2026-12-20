@@ -34,7 +34,13 @@ export class DiscordMediaGalleryItem extends LitElement {
 					position: var(--img-position, absolute);
 					inset: 0;
 					border-radius: 2px;
-					width: var(--img-width);
+					/* Without a width from the gallery, that of the media at up to 350px high. It is known before
+					   the media loads, and a container fits it. */
+					width: var(
+						--img-width,
+						calc(min(var(--media-width), 350 * var(--media-width) / var(--media-height), var(--gallery-width, 600)) * 1px)
+					);
+					aspect-ratio: auto var(--media-width) / var(--media-height);
 					height: var(--img-height);
 					max-width: var(--img-max-width);
 					max-height: var(--img-max-height);
