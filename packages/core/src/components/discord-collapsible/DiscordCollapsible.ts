@@ -32,17 +32,6 @@ export class DiscordCollapsible extends LitElement implements LightTheme {
 			font-family: 'gg sans', 'Noto Sans', Whitney, 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;
 		}
 
-		/* A container fits its content, so it would resize when an item opens or closes. This empty line
-		   asks for 600px, and can still break, so it does not stop the container from shrinking. */
-		:host::before {
-			content: '. .';
-			height: 0;
-			overflow: hidden;
-			visibility: hidden;
-			font-size: 0;
-			word-spacing: 600px;
-		}
-
 		:host(:not(:last-child)) {
 			padding-bottom: var(--discord-collapsible-divider-padding, 16px);
 			border-bottom-width: 1px;

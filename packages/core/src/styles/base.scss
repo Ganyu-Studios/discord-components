@@ -558,6 +558,24 @@ code.hljs {
 	padding: unset !important;
 }
 
+// The components of a message are as wide as the widest of them, up to 600px, and containers fill that width.
+// Rows of buttons on their own, under an embed or a text, take the width of the message. What the column holds
+// depends on its children, which only the page can see.
+:not(discord-container) > discord-components-column {
+	&:has(> :not(discord-action-row)) {
+		width: fit-content;
+		max-width: min(600px, 100%);
+
+		> discord-container {
+			width: auto;
+		}
+	}
+
+	&:not(:has(> :not(discord-action-row))) {
+		row-gap: 6px;
+	}
+}
+
 // Inline fields share the row: one takes all of it, two take half each, three take a third (see
 // DiscordEmbedFields). How many there are depends on the siblings, which only the page can see.
 discord-embed-field[inline-index='1'] {

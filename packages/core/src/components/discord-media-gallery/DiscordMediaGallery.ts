@@ -112,7 +112,8 @@ export class DiscordMediaGallery extends LitElement {
 			max-width: min(100%, calc(var(--gallery-width) * 1px));
 			--item-ratio: auto;
 			--img-position: static;
-			--img-width: auto;
+			/* Its own width, see the item. */
+			--img-width: initial;
 			--img-height: auto;
 			--img-max-width: 100%;
 			--img-max-height: 350px;

@@ -19,12 +19,11 @@ export class DiscordContainer extends LitElement implements LightTheme {
 		css`
 			:host {
 				color: #f3f3f4;
-				display: flex;
+				position: relative;
 				font-size: 13px;
 				line-height: 150%;
 				margin-bottom: 8px;
 				margin-top: 8px;
-				width: 4px;
 				max-width: 600px;
 				overflow: hidden;
 				display: flex;
@@ -41,7 +40,10 @@ export class DiscordContainer extends LitElement implements LightTheme {
 				--discord-collapsible-divider-padding: 8px;
 			}
 
+			/* Over the padding, so it does not push the content. */
 			.discord-left-border {
+				position: absolute;
+				inset: 0 auto 0 0;
 				width: 4px;
 			}
 
@@ -54,6 +56,7 @@ export class DiscordContainer extends LitElement implements LightTheme {
 			}
 
 			discord-components-column {
+				flex-grow: 1;
 				padding: 16px;
 			}
 
