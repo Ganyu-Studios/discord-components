@@ -26,7 +26,7 @@ export class DiscordImageAttachment extends LitElement implements LightTheme {
 			}
 
 			.discord-image-attachment {
-				color: #dcddde;
+				color: #f3f3f4;
 				display: flex;
 				font-size: 13px;
 				line-height: 150%;

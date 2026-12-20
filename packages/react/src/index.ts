@@ -15,6 +15,8 @@ export const DiscordChannelSelectMenuOption = createReactComponent(
 );
 export const DiscordCode = createReactComponent('discord-code', ReactComponents.DiscordCode);
 export const DiscordCodeBlock = createReactComponent('discord-code-block', ReactComponents.DiscordCodeBlock);
+export const DiscordCollapsible = createReactComponent('discord-collapsible', ReactComponents.DiscordCollapsible);
+export const DiscordCollapsibleItem = createReactComponent('discord-collapsible-item', ReactComponents.DiscordCollapsibleItem);
 export const DiscordCommand = createReactComponent('discord-command', ReactComponents.DiscordCommand);
 export const DiscordComponentsColumn = createReactComponent('discord-components-column', ReactComponents.DiscordComponentsColumn);
 export const DiscordContainer = createReactComponent('discord-container', ReactComponents.DiscordContainer);
@@ -46,6 +48,7 @@ export const DiscordMessage = createReactComponent('discord-message', ReactCompo
 export const DiscordMessages = createReactComponent('discord-messages', ReactComponents.DiscordMessages);
 export const DiscordModal = createReactComponent('discord-modal', ReactComponents.DiscordModal);
 export const DiscordOrderedList = createReactComponent('discord-ordered-list', ReactComponents.DiscordOrderedList);
+export const DiscordOverflowMenu = createReactComponent('discord-overflow-menu', ReactComponents.DiscordOverflowMenu);
 export const DiscordPoll = createReactComponent('discord-poll', ReactComponents.DiscordPoll);
 export const DiscordPollAnswer = createReactComponent('discord-poll-answer', ReactComponents.DiscordPollAnswer);
 export const DiscordPre = createReactComponent('discord-pre', ReactComponents.DiscordPre);

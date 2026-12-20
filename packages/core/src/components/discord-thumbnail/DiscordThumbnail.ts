@@ -12,11 +12,33 @@ export class DiscordThumbnail extends LitElement {
 	public static override readonly styles = [
 		css`
 			:host {
+				--discord-thumbnail-size: 85px;
 				display: inline-block;
-				width: 85px;
-				height: 85px;
+				flex-shrink: 0;
+				width: var(--discord-thumbnail-size);
+				height: var(--discord-thumbnail-size);
 				border-radius: 8px;
 				overflow: hidden;
+			}
+			:host([size='2']),
+			:host([size='3']) {
+				--discord-thumbnail-size: 60px;
+			}
+			:host([size='4']) {
+				--discord-thumbnail-size: 40px;
+			}
+			/* The responsive sizes drop one step in Discord when the message is under 430px wide, which is
+			   this viewport with the avatar next to it. */
+			@media (max-width: 549.98px) {
+				:host {
+					--discord-thumbnail-size: 60px;
+				}
+				:host([size='1']) {
+					--discord-thumbnail-size: 85px;
+				}
+				:host([size='2']) {
+					--discord-thumbnail-size: 40px;
+				}
 			}
 			button {
 				display: block;
@@ -36,6 +58,9 @@ export class DiscordThumbnail extends LitElement {
 			}
 			img {
 				display: block;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
 			}
 		`,
 		DiscordMediaSpoileableCover.hostStyles
@@ -49,6 +74,17 @@ export class DiscordThumbnail extends LitElement {
 
 	@property({ type: Boolean, reflect: true })
 	public spoiler = false;
+
+	/**
+	 * How large it is, as in Discord's `size` field:
+	 * - `0`: large (85px), or medium on narrow screens. The default.
+	 * - `1`: large.
+	 * - `2`: medium (60px), or small on narrow screens.
+	 * - `3`: medium.
+	 * - `4`: small (40px).
+	 */
+	@property({ type: Number, reflect: true })
+	public size: 0 | 1 | 2 | 3 | 4 = 0;
 
 	@state()
 	private isOpen = false;

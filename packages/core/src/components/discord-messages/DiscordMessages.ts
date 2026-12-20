@@ -34,6 +34,8 @@ export class DiscordMessages extends LitElement implements LightTheme {
 			color: #747f8d;
 			background-color: #fbfbfb;
 			border-color: #dedede;
+			--discord-secondary-button-color: #28282d;
+			--discord-secondary-button-border: rgb(150 150 160 / 0.2);
 		}
 
 		:host([no-background]) {

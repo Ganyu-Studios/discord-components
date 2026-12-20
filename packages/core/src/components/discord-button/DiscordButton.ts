@@ -90,13 +90,15 @@ export class DiscordButton extends LitElement {
 			background-color: #4654c0;
 		}
 
+		/* Translucent, so it fits on a message and in a container. The light theme sets the variables. */
 		.secondary {
-			color: #fff;
-			background-color: #44454c;
+			color: var(--discord-secondary-button-color, #fff);
+			background-color: rgb(148 148 156 / 0.122);
+			border-color: var(--discord-secondary-button-border, rgb(153 153 153 / 0.04)) !important;
 		}
 
 		.secondary.hoverable:hover {
-			background-color: #4c4c54;
+			background-color: rgb(149 149 162 / 0.161);
 		}
 
 		.disabled {
