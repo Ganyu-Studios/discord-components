@@ -21,9 +21,10 @@ export class DiscordEmbed extends LitElement implements LightTheme {
 			color: #f3f3f4;
 			display: flex;
 			font-size: 13px;
-			line-height: 150%;
-			margin-bottom: 8px;
-			margin-top: 8px;
+			line-height: 1.375rem;
+			/* Half of the 4px between the parts of a message, like the padding of discord-attachments. */
+			margin-bottom: 0.125rem;
+			margin-top: 0.125rem;
 		}
 
 		:host .discord-left-border {
@@ -75,7 +76,7 @@ export class DiscordEmbed extends LitElement implements LightTheme {
 			grid-template-rows: auto;
 			box-sizing: border-box;
 			max-width: 100%;
-			padding: 0.5rem 1rem 1rem 0.75rem;
+			padding: 0.125rem 1rem 1rem 0.75rem;
 		}
 
 		:host .discord-embed-thumbnail {
@@ -114,7 +115,9 @@ export class DiscordEmbed extends LitElement implements LightTheme {
 
 		:host .discord-embed-image-button {
 			display: block;
-			width: 100%;
+			/* The image keeps its size, up to 400 by 300. */
+			width: fit-content;
+			max-width: 400px;
 			margin: 0;
 			padding: 0;
 			border: 0;
@@ -212,24 +215,18 @@ export class DiscordEmbed extends LitElement implements LightTheme {
 
 		:host .discord-embed-image {
 			border-radius: 4px;
-			max-width: min(350px, 100%);
+			display: block;
+			max-width: 100%;
 			max-height: 300px;
-			min-width: 100%;
 		}
 
 		:host .discord-embed-media {
 			border-radius: 4px;
 			contain: paint;
 			display: block;
-			grid-column: 1/1;
+			/* Under the thumbnail too. */
+			grid-column: 1 / -1;
 			margin-top: 16px;
-		}
-
-		/* On narrow screens, run media under the thumbnail too instead of squeezing it into one column. */
-		@media (max-width: 600px) {
-			:host .discord-embed-media {
-				grid-column: 1 / -1;
-			}
 		}
 
 		:host .discord-embed-media.discord-embed-media-video {

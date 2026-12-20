@@ -55,8 +55,8 @@ export class DiscordReaction extends LitElement implements LightTheme {
 		}
 
 		:host img {
-			width: 1rem;
-			height: 1rem;
+			width: 1.25rem;
+			height: 1.25rem;
 			margin: 0.125rem 0;
 			min-width: auto;
 			min-height: auto;
@@ -65,8 +65,10 @@ export class DiscordReaction extends LitElement implements LightTheme {
 		}
 
 		:host .discord-reaction-count {
-			font-size: 0.875rem;
-			font-weight: 500;
+			font-size: 1rem;
+			font-weight: 600;
+			line-height: 1rem;
+			min-width: 0.75rem;
 			margin-left: 0.375rem;
 			text-align: center;
 			color: #b9bbbe;

@@ -14,7 +14,6 @@ export class DiscordComponentsColumn extends LitElement {
 			display: flex;
 			flex-direction: column;
 			row-gap: 8px;
-			margin-top: var(--discord-components-column-margin-top, 8px);
 		}
 
 		::slotted(discord-file-attachment) {
@@ -27,15 +26,6 @@ export class DiscordComponentsColumn extends LitElement {
 		::slotted(discord-container) {
 			margin-top: 0;
 			margin-bottom: 0;
-		}
-
-		:host([is-in-container]) {
-			margin-top: 0px;
-		}
-
-		/* A forward has no text above its components, unless an embed sits right above them. */
-		:host([is-in-forwarded-message]) {
-			margin-top: var(--discord-components-column-margin-top, 0px);
 		}
 	`;
 

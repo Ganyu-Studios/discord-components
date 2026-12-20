@@ -66,8 +66,8 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 		:host([message-body-only]) {
 			margin-top: 0px !important;
-			padding-top: 0.125rem !important;
-			padding-bottom: 0.0625rem !important;
+			padding-top: var(--discord-message-padding-block, 0.125rem) !important;
+			padding-bottom: var(--discord-message-padding-block, 0.125rem) !important;
 		}
 
 		:host([highlight]),
@@ -128,7 +128,7 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 		.discord-author-avatar {
 			margin-right: 16px;
-			margin-top: 5px;
+			margin-top: 2px;
 			min-width: 40px;
 			z-index: 1;
 			display: flex;
@@ -200,9 +200,8 @@ export class DiscordMessage extends LitElement implements LightTheme {
 			flex: 1 1 auto;
 			min-width: 0;
 			width: 100%;
-			line-height: 160%;
+			line-height: 1.375rem;
 			font-weight: normal;
-			padding-top: 2px;
 		}
 
 		.discord-message-body {
@@ -246,11 +245,6 @@ export class DiscordMessage extends LitElement implements LightTheme {
 		.discord-message-compact-indent {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr);
-		}
-
-		/* Without text above them, the components sit right under the author. */
-		:host([no-text]) ::slotted([slot='components']) {
-			--discord-components-column-margin-top: 0px;
 		}
 
 		:host .discord-message-markup {
@@ -315,10 +309,13 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 		.bold-timestamp {
 			font-weight: 600;
+			/* Less than the name's, so it does not make the line taller. */
+			line-height: 1rem;
 		}
 
-		slot[name='embeds']::slotted(discord-media-gallery:not(:last-child)) {
-			margin-bottom: 4px;
+		/* The image of a link, with the margins of an embed. */
+		slot[name='embeds']::slotted(discord-media-gallery) {
+			margin: 0.125rem 0;
 		}
 	`;
 
@@ -390,10 +387,10 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 	/**
 	 * Whether the message has no text of its own, only attachments, embeds or components. Server
-	 * rendering cannot see the children, so it uses this to put "(edited)" under them, as Discord does,
-	 * and to leave no gap between the author and the components. In the browser the children decide.
+	 * rendering cannot see the children, so it uses this to put "(edited)" under them, as Discord does.
+	 * In the browser the children decide.
 	 */
-	@property({ type: Boolean, reflect: true, attribute: 'no-text' })
+	@property({ type: Boolean, attribute: 'no-text' })
 	public noText = false;
 
 	/**

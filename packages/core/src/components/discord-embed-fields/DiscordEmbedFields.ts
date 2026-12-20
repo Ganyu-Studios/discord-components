@@ -15,15 +15,15 @@ export class DiscordEmbedFields extends LitElement {
 		}
 
 		::slotted([inline-index='1']) {
-			grid-column: 1/5 !important;
+			grid-column: 1/5;
 		}
 
 		::slotted([inline-index='2']) {
-			grid-column: 5/9 !important;
+			grid-column: 5/9;
 		}
 
 		::slotted([inline-index='3']) {
-			grid-column: 9/13 !important;
+			grid-column: 9/13;
 		}
 	`;
 

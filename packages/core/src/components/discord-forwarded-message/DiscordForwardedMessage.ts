@@ -16,11 +16,14 @@ export class DiscordForwardedMessage extends LitElement implements LightTheme {
 	 */
 	public static override readonly styles = css`
 		:host {
+			display: block;
+			margin: 0.125rem 0;
 			white-space: normal !important;
-			/* The forwarded message has no gutter or side padding (see DiscordMessage). Inherited
+			/* The forwarded message has no gutter or padding (see DiscordMessage). Inherited
 			   properties also reach it in server-rendered markup, where it cannot learn from its context
 			   that it is in a forward. */
 			--discord-message-gutter-display: none;
+			--discord-message-padding-block: 0;
 			--discord-message-padding-left: 0;
 			--discord-message-padding-right: 0;
 		}
@@ -36,15 +39,15 @@ export class DiscordForwardedMessage extends LitElement implements LightTheme {
 			display: flex;
 			align-items: center;
 			gap: 4px;
-			font-size: 15px;
-			font-weight: 500;
-			line-height: 16px;
+			margin-top: 2px;
+			font-size: 14px;
+			font-weight: 600;
+			line-height: 18px;
 		}
 
 		footer {
 			display: flex;
 			align-items: center;
-			margin-top: 4px;
 			a {
 				display: flex;
 				padding: 0px;
@@ -55,7 +58,7 @@ export class DiscordForwardedMessage extends LitElement implements LightTheme {
 				align-items: center;
 				gap: 4px;
 				font-size: 14px;
-				line-height: 16px;
+				line-height: 18px;
 
 				color: #72767d;
 				font-weight: 500;
