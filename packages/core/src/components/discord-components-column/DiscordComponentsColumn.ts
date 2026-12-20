@@ -23,6 +23,12 @@ export class DiscordComponentsColumn extends LitElement {
 			padding-bottom: 0px;
 		}
 
+		/* The gap of the column already separates a container from what is around it. */
+		::slotted(discord-container) {
+			margin-top: 0;
+			margin-bottom: 0;
+		}
+
 		:host([is-in-container]) {
 			margin-top: 0px;
 		}

@@ -248,6 +248,11 @@ export class DiscordMessage extends LitElement implements LightTheme {
 			grid-template-columns: minmax(0, 1fr);
 		}
 
+		/* Without text above them, the components sit right under the author. */
+		:host([no-text]) ::slotted([slot='components']) {
+			--discord-components-column-margin-top: 0px;
+		}
+
 		:host .discord-message-markup {
 			font-size: 1rem;
 			line-height: 1.375rem;
@@ -385,10 +390,10 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 	/**
 	 * Whether the message has no text of its own, only attachments, embeds or components. Server
-	 * rendering cannot see the children, so it uses this to put "(edited)" under them, as Discord does.
-	 * In the browser the children decide.
+	 * rendering cannot see the children, so it uses this to put "(edited)" under them, as Discord does,
+	 * and to leave no gap between the author and the components. In the browser the children decide.
 	 */
-	@property({ type: Boolean, attribute: 'no-text' })
+	@property({ type: Boolean, reflect: true, attribute: 'no-text' })
 	public noText = false;
 
 	/**
@@ -480,6 +485,7 @@ export class DiscordMessage extends LitElement implements LightTheme {
 		// children are only inspectable on the client; during SSR the light DOM is streamed as-is.
 		if (isServer) return;
 
+		this.noText = !this.hasText();
 		this.hasThread = Array.from(this.children).some((child): boolean => child.tagName.toLowerCase() === 'discord-thread');
 		this.highlight =
 			this.highlight ||
@@ -529,7 +535,6 @@ export class DiscordMessage extends LitElement implements LightTheme {
 		this.resolvedProfile = profile;
 
 		const computedTimestamp = handleTimestamp(this.timestamp, this.compactMode, this.twentyFour) ?? undefined;
-		const hasText = this.hasText();
 
 		return html`
 			<slot name="reply"></slot>
@@ -621,7 +626,7 @@ export class DiscordMessage extends LitElement implements LightTheme {
 							<discord-white-space><slot @slotchange=${() => this.requestUpdate()}></slot></discord-white-space>
 						</span>
 						${when(
-							this.edited && hasText,
+							this.edited && !this.noText,
 							() => html`<span class="discord-message-edited">(edited)</span>`,
 							() => null
 						)}
@@ -631,7 +636,7 @@ export class DiscordMessage extends LitElement implements LightTheme {
 						<slot name="embeds"></slot>
 						<slot name="components"></slot>
 						${when(
-							this.edited && !hasText,
+							this.edited && this.noText,
 							() => html`<span class="discord-message-edited discord-message-edited-end">(edited)</span>`,
 							() => null
 						)}
@@ -661,10 +666,8 @@ export class DiscordMessage extends LitElement implements LightTheme {
 
 	/**
 	 * Whether the message has text of its own, rather than only embeds, attachments or components.
-	 * The server renderer cannot see the children, so it goes by {@link noText}.
 	 */
 	private hasText(): boolean {
-		if (isServer) return !this.noText;
 		return [...this.childNodes].some((node) =>
 			node.nodeType === Node.TEXT_NODE ? Boolean(node.textContent?.trim()) : node instanceof Element && !node.hasAttribute('slot')
 		);
