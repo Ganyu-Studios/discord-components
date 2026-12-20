@@ -35,9 +35,8 @@ export class DiscordStringSelectMenu extends LitElement implements LightTheme {
 			background-color: #28292e;
 			border-color: #3e3f44;
 			padding: 8px !important;
-			width: 90%;
-			max-width: 400px;
-			margin-right: 16px;
+			width: 400px;
+			max-width: 100%;
 			transition: border 0.2s ease;
 			font-weight: 500;
 		}
@@ -92,10 +91,6 @@ export class DiscordStringSelectMenu extends LitElement implements LightTheme {
 		.discord-string-select-menu-option-slot::-webkit-scrollbar-thumb {
 			border-radius: 10px;
 			background-color: rgba(0, 0, 0, 0.3);
-		}
-
-		.discord-string-select-menu-label {
-			width: 100%;
 		}
 
 		.discord-string-select-inside-menu {
@@ -272,7 +267,6 @@ export class DiscordStringSelectMenu extends LitElement implements LightTheme {
 			<label
 				for="label-target"
 				class="${classMap({
-					'discord-string-select-menu-label': true,
 					'discord-string-select-menu': true,
 					'discord-string-select-menu-disabled': this.disabled
 				})}"
