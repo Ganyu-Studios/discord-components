@@ -12,10 +12,14 @@ export class DiscordSectionComponents extends LitElement {
 	 */
 	public static override readonly styles = css`
 		:host {
-			display: flex;
+			display: var(--discord-section-text-display, flex);
 			flex-direction: column;
 			flex: 1;
-			row-gap: 8px;
+			min-width: 0;
+		}
+
+		::slotted(:not(:first-child)) {
+			margin-top: 4px;
 		}
 
 		slot.has-only-one-text-display-child::slotted(discord-text-display) {

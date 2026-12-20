@@ -36,7 +36,7 @@ export class DiscordEmbedFooter extends LitElement implements LightTheme {
 		}
 
 		:host .discord-footer-separator {
-			color: #dcddde;
+			color: #f3f3f4;
 			font-weight: 500;
 			display: inline-block;
 			margin: 0 4px;

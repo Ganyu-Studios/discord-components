@@ -18,7 +18,7 @@ export class DiscordEmbed extends LitElement implements LightTheme {
 	 */
 	public static override readonly styles = css`
 		:host {
-			color: #dcddde;
+			color: #f3f3f4;
 			display: flex;
 			font-size: 13px;
 			line-height: 150%;

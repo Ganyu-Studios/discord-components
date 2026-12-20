@@ -9,8 +9,8 @@ export class DiscordHeader extends LitElement {
 	 */
 	public static override readonly styles = css`
 		:host > * {
-			margin: var(--margin-top, 16px) 0 8px;
-			font-weight: 700;
+			margin: var(--margin-top, 16px) 0 var(--margin-bottom, 8px);
+			font-weight: 600;
 			line-height: 1.375em;
 		}
 
@@ -26,13 +26,14 @@ export class DiscordHeader extends LitElement {
 			font-size: 1rem;
 		}
 
-		/* A header that opens its block sits closer to what is above it. */
-		:host([level='1']:first-child) > h1,
-		:host([level='2']:first-child) > h2 {
+		/* A header that opens its block sits closer to what is above it. :first-child ignores text
+		   before the header, so position corrects it. */
+		:host([level='1']:first-child:not([position='middle'], [position='last'])) > h1,
+		:host([level='2']:first-child:not([position='middle'], [position='last'])) > h2 {
 			margin-top: var(--margin-top, 8px);
 		}
 
-		:host([level='3']:first-child) > h3 {
+		:host([level='3']:first-child:not([position='middle'], [position='last'])) > h3 {
 			margin-top: var(--margin-top, 4px);
 		}
 	`;
@@ -43,6 +44,13 @@ export class DiscordHeader extends LitElement {
 	 */
 	@property({ type: Number, reflect: true })
 	public level: 1 | 2 | 3 = 1;
+
+	/**
+	 * Where the header is in the text around it, which CSS alone cannot tell when that is plain text.
+	 * `discord-text-display` sets it when JavaScript runs.
+	 */
+	@property({ type: String, reflect: true })
+	public position?: 'first' | 'last' | 'middle' | 'only';
 
 	public ensureLevelIsNumber(): void {
 		if (this.level && !Number.isNaN(this.level)) {

@@ -1682,6 +1682,68 @@
 				<discord-code-block language="typescript" code="const a = 1;"></discord-code-block>
 				<discord-code-block language="typescript" code="const a = 1;" light-theme></discord-code-block>
 
+				<h3 class="title">Collapsibles, overflow menus and thumbnail sizes</h3>
+
+				<discord-messages>
+					<discord-message profile="skyra">
+						<discord-components-column slot="components">
+							<discord-text-display>This version brings stability along with two new heroes and one new stage.</discord-text-display>
+							<discord-collapsible>
+								<discord-collapsible-item label="New Content" expanded>
+									<discord-text-display><discord-bold>Bort:</discord-bold> a hoarder type hero</discord-text-display>
+									<discord-action-row>
+										<discord-button type="primary">Play</discord-button>
+										<discord-overflow-menu></discord-overflow-menu>
+									</discord-action-row>
+								</discord-collapsible-item>
+								<discord-collapsible-item label="Fixes" description="Everything that was broken in the last version">
+									<discord-text-display>Several crashes</discord-text-display>
+								</discord-collapsible-item>
+							</discord-collapsible>
+						</discord-components-column>
+					</discord-message>
+					<discord-message profile="skyra">
+						<discord-container slot="components">
+							<discord-collapsible>
+								<discord-collapsible-item label="In a container">
+									<discord-text-display>Without a card of its own</discord-text-display>
+								</discord-collapsible-item>
+								<discord-collapsible-item label="Second item">
+									<discord-text-display>More text</discord-text-display>
+								</discord-collapsible-item>
+							</discord-collapsible>
+							<discord-section>
+								<discord-section-components
+									><discord-text-display>Overflow menu accessory</discord-text-display></discord-section-components
+								>
+								<discord-overflow-menu></discord-overflow-menu>
+							</discord-section>
+							<discord-section>
+								<discord-section-components><discord-text-display>Large responsive</discord-text-display></discord-section-components>
+								<discord-thumbnail media="https://i.imgur.com/OObh93K.png" description="Ganyu"></discord-thumbnail>
+							</discord-section>
+							<discord-section>
+								<discord-section-components><discord-text-display>Large</discord-text-display></discord-section-components>
+								<discord-thumbnail size="1" media="https://i.imgur.com/OObh93K.png" description="Ganyu"></discord-thumbnail>
+							</discord-section>
+							<discord-section>
+								<discord-section-components
+									><discord-text-display>Medium responsive</discord-text-display></discord-section-components
+								>
+								<discord-thumbnail size="2" media="https://i.imgur.com/OObh93K.png" description="Ganyu"></discord-thumbnail>
+							</discord-section>
+							<discord-section>
+								<discord-section-components><discord-text-display>Medium</discord-text-display></discord-section-components>
+								<discord-thumbnail size="3" media="https://i.imgur.com/OObh93K.png" description="Ganyu"></discord-thumbnail>
+							</discord-section>
+							<discord-section>
+								<discord-section-components><discord-text-display>Small</discord-text-display></discord-section-components>
+								<discord-thumbnail size="4" media="https://i.imgur.com/OObh93K.png" description="Ganyu"></discord-thumbnail>
+							</discord-section>
+						</discord-container>
+					</discord-message>
+				</discord-messages>
+
 				<h3 class="title">Components V2</h3>
 
 				<discord-container>

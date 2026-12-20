@@ -18,7 +18,7 @@ export class DiscordContainer extends LitElement implements LightTheme {
 	public static override readonly styles = [
 		css`
 			:host {
-				color: #dcddde;
+				color: #f3f3f4;
 				display: flex;
 				font-size: 13px;
 				line-height: 150%;
@@ -32,6 +32,13 @@ export class DiscordContainer extends LitElement implements LightTheme {
 				border: 1px solid var(--border, #44454c);
 				border-radius: 8px;
 				width: fit-content;
+				--discord-text-display-font-size: 14px;
+				/* A collapsible in a container has no card of its own (see DiscordCollapsible). */
+				--discord-collapsible-padding: 0;
+				--discord-collapsible-background: transparent;
+				--discord-collapsible-border-width: 0;
+				--discord-collapsible-border-radius: 0;
+				--discord-collapsible-divider-padding: 8px;
 			}
 
 			.discord-left-border {
@@ -42,6 +49,8 @@ export class DiscordContainer extends LitElement implements LightTheme {
 				color: #2e3338;
 				--background: color-mix(in oklab, hsl(0 calc(1 * 0%) 100% /1) 100%, #000 0%);
 				--border: color-mix(in oklab, hsl(240 calc(1 * 4%) 60.784% /0.2784313725490196) 100%, hsl(0 0% 0% /0.2784313725490196) 0%);
+				--discord-secondary-button-color: #28282d;
+				--discord-secondary-button-border: rgb(150 150 160 / 0.2);
 			}
 
 			discord-components-column {
@@ -51,6 +60,7 @@ export class DiscordContainer extends LitElement implements LightTheme {
 			/* The columns learn they are in a container from a context, which needs JavaScript. */
 			discord-components-column,
 			::slotted(discord-components-column) {
+				min-width: 0;
 				margin-top: 0;
 			}
 
