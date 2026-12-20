@@ -60,8 +60,15 @@ export class DiscordSection extends LitElement {
 
 		:host([text-layout='wrap']) ::slotted(discord-section-components) {
 			/* Text that is taller than a button leaves the 4px under the button, as Discord does. */
-			min-height: 36px;
+			min-height: 40px;
 			padding-bottom: 4px;
+			/* A container as wide as its content would not count the float, and leave the text no room
+			   next to it. While that width is worked out, width is auto and the margin adds the space of
+			   the accessory; once it is known, width wins and the margin is ignored. The browser sets the
+			   space; the default is that of a thumbnail. */
+			box-sizing: border-box;
+			width: 100%;
+			margin-right: var(--discord-section-accessory-space, 97px);
 		}
 	`;
 
@@ -78,68 +85,71 @@ export class DiscordSection extends LitElement {
 
 	private resizeObserver?: ResizeObserver;
 
+	/* The last size of the observed elements, as the observer reports it, so nothing forces a layout. */
+	private readonly sizes = new WeakMap<Element, ResizeObserverSize>();
+
 	private handleSlotChange() {
 		this.hasButton = Boolean(this.querySelector('discord-button, discord-overflow-menu'));
-		this.observeText();
+		this.observeParts();
 
 		for (const child of this.children) {
 			if (!child.slot && child.localName !== 'discord-section-components') child.slot = 'accessory';
 		}
 	}
 
-	/* The only text of a section with a button, and that button. */
-	private get textAndButton() {
-		const components = this.querySelector('discord-section-components');
-		const button = this.querySelector('discord-button, discord-overflow-menu');
-		const text = components?.firstElementChild;
-		return button && text && components.childElementCount === 1 ? { button, text } : undefined;
+	private get accessory() {
+		return [...this.children].find((child) => child.localName !== 'discord-section-components');
 	}
 
-	private observeText() {
+	/* The only text of a section with a button, which is centered on it while it is not taller. */
+	private get textBesideButton() {
+		const components = this.querySelector('discord-section-components');
+		return this.hasButton && components?.childElementCount === 1 ? components.firstElementChild : null;
+	}
+
+	private observeParts() {
 		this.resizeObserver?.disconnect();
-		const elements = this.textAndButton;
+		const { accessory, textBesideButton: text } = this;
 
-		if (!elements) {
-			this.textLayout = 'wrap';
-			return;
-		}
+		if (text) this.textLayout ??= 'center';
+		else this.textLayout = 'wrap';
+		if (!accessory) return;
 
-		this.textLayout ??= 'center';
-		this.resizeObserver ??= new ResizeObserver(() => this.fitText());
-		this.resizeObserver.observe(elements.text);
-		this.resizeObserver.observe(elements.button);
+		this.resizeObserver ??= new ResizeObserver((entries) => {
+			for (const { target, borderBoxSize } of entries) this.sizes.set(target, borderBoxSize[0]);
+			this.fitParts();
+		});
+		this.resizeObserver.observe(accessory);
+		if (text) this.resizeObserver.observe(text);
 	}
 
 	/**
 	 * The text has the same width beside the button in both layouts, so the result does not depend on
 	 * the current one and cannot alternate.
 	 */
-	private fitText() {
-		const elements = this.textAndButton;
+	private fitParts() {
+		const { accessory, textBesideButton: text } = this;
+		const size = accessory && this.sizes.get(accessory);
+		if (!size?.blockSize) return;
 
-		/* Another text was added. */
-		if (!elements) {
-			this.observeText();
-			return;
-		}
-
-		const buttonHeight = elements.button.getBoundingClientRect().height;
-		if (!buttonHeight) return;
-
-		const layout = elements.text.getBoundingClientRect().height > buttonHeight + 0.5 ? 'wrap' : 'center';
-		if (layout === this.textLayout) return;
+		const textHeight = text && this.sizes.get(text)?.blockSize;
+		const layout = text && (textHeight ?? 0) <= size.blockSize + 0.5 ? 'center' : 'wrap';
+		const space = `${size.inlineSize + 12}px`;
+		const { style } = this.renderRoot.querySelector<HTMLElement>('.discord-section')!;
+		if (layout === this.textLayout && space === style.getPropertyValue('--discord-section-accessory-space')) return;
 
 		/* The change resizes the text, which the observer would report as a loop in this frame. */
 		this.resizeObserver?.disconnect();
 		this.textLayout = layout;
+		style.setProperty('--discord-section-accessory-space', space);
 		requestAnimationFrame(() => {
-			if (this.isConnected) this.observeText();
+			if (this.isConnected) this.observeParts();
 		});
 	}
 
 	public override connectedCallback() {
 		super.connectedCallback();
-		if (this.hasUpdated) this.observeText();
+		if (this.hasUpdated) this.observeParts();
 	}
 
 	public override disconnectedCallback() {
