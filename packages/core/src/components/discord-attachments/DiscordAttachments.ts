@@ -19,6 +19,11 @@ export class DiscordAttachments extends LitElement {
 			position: relative;
 		}
 
+		/* Narrower than the galleries of components. */
+		:host([slot='attachments']) {
+			--discord-media-gallery-width: 550;
+		}
+
 		:host > * {
 			justify-self: start;
 			-ms-flex-item-align: start;

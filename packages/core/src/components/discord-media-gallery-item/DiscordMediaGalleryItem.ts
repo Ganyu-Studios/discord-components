@@ -1,5 +1,5 @@
 import { consume } from '@lit/context';
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
@@ -17,10 +17,10 @@ export class DiscordMediaGalleryItem extends LitElement {
 	public static override readonly styles = [
 		css`
 			:host {
-				display: inline-flex;
-				flex: auto;
-				height: 100%;
-				width: 100%;
+				display: grid;
+				/* As tall as the media asks for, or as the gallery allows. */
+				grid-template-rows: minmax(0, 1fr);
+				grid-template-columns: minmax(0, 1fr);
 				overflow: hidden;
 				position: relative;
 
@@ -31,6 +31,8 @@ export class DiscordMediaGalleryItem extends LitElement {
 
 				img,
 				video {
+					position: var(--img-position, absolute);
+					inset: 0;
 					border-radius: 2px;
 					width: var(--img-width);
 					height: var(--img-height);
@@ -42,8 +44,14 @@ export class DiscordMediaGalleryItem extends LitElement {
 
 				.discord-media-gallery-open {
 					display: flex;
+					position: relative;
 					width: 100%;
 					height: 100%;
+					/* The size the gallery gives to the item, or that of the media if it is smaller. */
+					aspect-ratio: var(
+						--item-ratio,
+						min(var(--media-width, 9999), var(--item-width, 1)) / min(var(--media-height, 9999), var(--item-height, 1))
+					);
 					margin: 0;
 					padding: 0;
 					border: 0;
@@ -62,9 +70,6 @@ export class DiscordMediaGalleryItem extends LitElement {
 				.discord-media-gallery-video-container {
 					max-width: 100%;
 					max-height: 100%;
-					width: 100%;
-					height: 100%;
-					position: relative;
 					cursor: pointer;
 
 					.discord-media-attachment-control-icon {
@@ -190,6 +195,13 @@ export class DiscordMediaGalleryItem extends LitElement {
 		this.dispatchEvent(event);
 	}
 
+	/**
+	 * The size of the media, for the proportions of the item.
+	 */
+	private get mediaSize() {
+		return this.width && this.height ? `--media-width: ${this.width}; --media-height: ${this.height}` : nothing;
+	}
+
 	protected override render() {
 		const isVideo = DiscordMediaGalleryItem.isVideo(this.media, this.mimeType);
 
@@ -216,6 +228,7 @@ export class DiscordMediaGalleryItem extends LitElement {
 					<button
 						type="button"
 						class="discord-media-gallery-open discord-media-gallery-video-container"
+						style=${this.mediaSize}
 						aria-label=${this.description || 'Video'}
 						@click=${this.openInFullScreen}
 					>
@@ -228,6 +241,7 @@ export class DiscordMediaGalleryItem extends LitElement {
 					<button
 						type="button"
 						class="discord-media-gallery-open"
+						style=${this.mediaSize}
 						aria-label=${ifDefined(this.description ? undefined : 'Image')}
 						@click=${this.openInFullScreen}
 					>

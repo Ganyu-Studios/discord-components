@@ -6,8 +6,6 @@ import { type CloseFullScreenEventDetail, type OpenInFullScreenEventDetail } fro
 import '../discord-custom-emoji/DiscordCustomEmoji.js';
 import type { DiscordMediaGalleryItem } from '../discord-media-gallery-item/DiscordMediaGalleryItem.js';
 
-const withWrapper = (val: unknown) => html`<div class="discord-media-gallery-wrapper">${val}</div>`;
-
 export const mediaItemsContext = createContext<DiscordMediaGalleryItem[]>(Symbol('media-items-list'));
 
 @customElement('discord-media-gallery')
@@ -16,95 +14,108 @@ export class DiscordMediaGallery extends LitElement {
 	 * @internal
 	 */
 	public static override readonly styles = css`
-		.discord-media-gallery-wrapper {
-			display: flex;
-			gap: 4px;
-			border-radius: 6px;
-			overflow: hidden;
-			/* A definite width. As min(100%, 600px) it depended on the host, which is fit-content and so
-			   depends on it: a cycle each engine resolved its own way, down to 8px for six images in Firefox. */
-			width: 600px;
-			max-width: 100%;
-			align-items: stretch;
-			justify-content: stretch;
-		}
 		:host {
 			width: fit-content;
 			max-width: 100%;
 			height: fit-content;
+			/* The width in pixels, without the unit: attachments set another one. Each group below gives its
+			   items the size they have at that width, and the items keep those proportions when narrower. */
+			--gallery-width: var(--discord-media-gallery-width, 600);
 		}
 
-		.event-container {
-			display: contents;
-		}
-
-		.discord-media-gallery-vertical-grid {
+		.discord-media-gallery-wrapper {
 			display: flex;
-			flex: 1;
-			gap: 4px;
 			flex-direction: column;
-		}
-
-		.discord-media-gallery-three-display-grid {
-			display: flex;
-			flex: 1;
 			gap: 4px;
-			align-items: stretch;
-			flex: 1;
-			height: 350px;
-		}
-
-		.discord-media-gallery-four-display-grid {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			grid-template-rows: repeat(2, minmax(0, 1fr));
-			flex: 1;
-			height: 350px;
-			gap: 4px;
-		}
-
-		.discord-media-gallery-five-display-grid,
-		.discord-media-gallery-six-display-grid,
-		.discord-media-gallery-seven-display-grid,
-		.discord-media-gallery-eight-display-grid,
-		.discord-media-gallery-nine-display-grid,
-		.discord-media-gallery-ten-display-grid,
-		.discord-media-gallery-second-display-grid {
-			display: flex;
-			gap: 4px;
-			flex-direction: column;
-			flex: 1;
-		}
-
-		.discord-media-gallery-display-top {
-			display: flex;
-			gap: 4px;
-			height: 280px;
-		}
-
-		.discord-media-gallery-three-horizontal-mosaics {
-			display: grid;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 4px;
+			border-radius: 8px;
 			overflow: hidden;
-			aspect-ratio: 3 / 1;
+			/* A definite width. As min(100%, 600px) it depended on the host, which is fit-content and so
+			   depends on it: a cycle each engine resolved its own way, down to 8px for six images in Firefox. */
+			width: calc(var(--gallery-width) * 1px);
+			max-width: 100%;
 		}
 
-		.discord-media-gallery-unique-display-grid {
-			&::slotted(discord-media-gallery-item) {
-				width: fit-content;
-				height: fit-content;
-				border-radius: 6px;
-				max-width: min(100%, 600px);
-				--img-width: auto;
-				--img-height: auto;
-				--img-max-width: 100%;
-				--img-max-height: 350px;
+		::slotted(discord-media-gallery-item) {
+			flex: 1 1 0;
+			min-width: 0;
+			min-height: 0;
+		}
+
+		.discord-media-gallery-one {
+			display: flex;
+			max-height: 280px;
+			--item-width: var(--gallery-width);
+			--item-height: 350;
+		}
+
+		.discord-media-gallery-two {
+			display: flex;
+			gap: 4px;
+			max-height: 280px;
+			--item-width: calc((var(--gallery-width) - 4) / 2);
+			--item-height: var(--item-width);
+		}
+
+		.discord-media-gallery-three {
+			display: flex;
+			gap: 4px;
+			max-height: 350px;
+			--item-width: calc((var(--gallery-width) - 4) * 2 / 3);
+			--item-height: 350;
+
+			slot[name='media-1']::slotted(discord-media-gallery-item) {
+				flex-grow: 2;
 			}
 		}
 
-		.flex-2 {
-			flex: 2;
+		.discord-media-gallery-three-column {
+			display: flex;
+			flex: 1 1 0;
+			flex-direction: column;
+			gap: 4px;
+			min-width: 0;
+			--item-width: calc((var(--gallery-width) - 4) / 3);
+			--item-height: 173;
+
+			::slotted(discord-media-gallery-item) {
+				flex-basis: auto;
+			}
+		}
+
+		.discord-media-gallery-four {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-rows: repeat(2, minmax(0, 1fr));
+			gap: 4px;
+			max-height: 350px;
+			--item-width: calc((var(--gallery-width) - 4) / 2);
+			--item-height: 173;
+		}
+
+		.discord-media-gallery-row {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 4px;
+			--item-ratio: auto;
+
+			/* On the item itself: WebKit keeps the height of the row when the page gets narrower otherwise. */
+			::slotted(discord-media-gallery-item) {
+				aspect-ratio: 1;
+			}
+		}
+
+		.discord-media-gallery-single::slotted(discord-media-gallery-item) {
+			display: inline-flex;
+			width: fit-content;
+			height: fit-content;
+			border-radius: 8px;
+			max-width: min(100%, calc(var(--gallery-width) * 1px));
+			--item-ratio: auto;
+			--img-position: static;
+			--img-width: auto;
+			--img-height: auto;
+			--img-max-width: 100%;
+			--img-max-height: 350px;
 		}
 
 		.open-in-fullscreen-container {
@@ -159,180 +170,39 @@ export class DiscordMediaGallery extends LitElement {
 		this.mediaItems = items;
 	}
 
+	private slots(from: number, to: number) {
+		return Array.from({ length: to - from + 1 }, (_, index) => html`<slot name="media-${from + index}"></slot>`);
+	}
+
 	protected override render() {
-		const base = choose(
-			this.size,
-			[
-				[1, () => html` <slot name="media-1" class="discord-media-gallery-unique-display-grid"></slot> `],
-				[
-					2,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-second-display-grid">
-								<div class="discord-media-gallery-display-top">
-									<slot name="media-1"></slot>
-									<slot name="media-2"></slot>
-								</div>
-							</div>
-						`)
-				],
-				[
-					3,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-three-display-grid">
-								<div class="flex-2">
-									<slot name="media-1"></slot>
-								</div>
-								<div class="discord-media-gallery-vertical-grid">
-									<slot name="media-2"></slot>
-									<slot name="media-3"></slot>
-								</div>
-							</div>
-						`)
-				],
-				[
-					4,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-four-display-grid">
-								<slot name="media-1"></slot>
-								<slot name="media-2"></slot>
-								<slot name="media-3"></slot>
-								<slot name="media-4"></slot>
-							</div>
-						`)
-				],
-				[
-					5,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-five-display-grid">
-								<div class="discord-media-gallery-display-top">
-									<slot name="media-1"></slot>
-									<slot name="media-2"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-3"></slot>
-									<slot name="media-4"></slot>
-									<slot name="media-5"></slot>
-								</div>
-							</div>
-						`)
-				],
-				[
-					6,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-six-display-grid">
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-1"></slot>
-									<slot name="media-2"></slot>
-									<slot name="media-3"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-4"></slot>
-									<slot name="media-5"></slot>
-									<slot name="media-6"></slot>
-								</div>
-							</div>
-						`)
-				],
-				[
-					7,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-seven-display-grid">
-								<div class="discord-media-gallery-display-top">
-									<slot name="media-1"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-2"></slot>
-									<slot name="media-3"></slot>
-									<slot name="media-4"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-5"></slot>
-									<slot name="media-6"></slot>
-									<slot name="media-7"></slot>
-								</div>
-							</div>
-						`)
-				],
-				[
-					8,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-eight-display-grid">
-								<div class="discord-media-gallery-display-top">
-									<slot name="media-1"></slot>
-									<slot name="media-2"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-3"></slot>
-									<slot name="media-4"></slot>
-									<slot name="media-5"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-6"></slot>
-									<slot name="media-7"></slot>
-									<slot name="media-8"></slot>
-								</div>
-							</div>
-						`)
-				],
-				[
-					9,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-nine-display-grid">
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-1"></slot>
-									<slot name="media-2"></slot>
-									<slot name="media-3"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-4"></slot>
-									<slot name="media-5"></slot>
-									<slot name="media-6"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-7"></slot>
-									<slot name="media-8"></slot>
-									<slot name="media-9"></slot>
-								</div>
-							</div>
-						`)
-				],
-				[
-					10,
-					() =>
-						withWrapper(html`
-							<div class="discord-media-gallery-ten-display-grid">
-								<div class="discord-media-gallery-display-top">
-									<slot name="media-1"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-2"></slot>
-									<slot name="media-3"></slot>
-									<slot name="media-4"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-5"></slot>
-									<slot name="media-6"></slot>
-									<slot name="media-7"></slot>
-								</div>
-								<div class="discord-media-gallery-three-horizontal-mosaics">
-									<slot name="media-8"></slot>
-									<slot name="media-9"></slot>
-									<slot name="media-10"></slot>
-								</div>
-							</div>
-						`)
-				]
-			],
-			() => html`<discord-header>Invalid Media Gallery, items must be in 1-10 range.</discord-header>`
-		);
+		const { size } = this;
+		// Rows of three under whatever goes first: nothing, one item, two items, or a layout of its own.
+		const first = size === 3 || size === 4 ? size : size % 3;
+
+		const base =
+			size < 1 || size > 10
+				? html`<discord-header>Invalid Media Gallery, items must be in 1-10 range.</discord-header>`
+				: size === 1
+					? html`<slot name="media-1" class="discord-media-gallery-single"></slot>`
+					: html`<div class="discord-media-gallery-wrapper">
+							${choose(first, [
+								[1, () => html`<div class="discord-media-gallery-one">${this.slots(1, 1)}</div>`],
+								[2, () => html`<div class="discord-media-gallery-two">${this.slots(1, 2)}</div>`],
+								[
+									3,
+									() =>
+										html`<div class="discord-media-gallery-three">
+											${this.slots(1, 1)}
+											<div class="discord-media-gallery-three-column">${this.slots(2, 3)}</div>
+										</div>`
+								],
+								[4, () => html`<div class="discord-media-gallery-four">${this.slots(1, 4)}</div>`]
+							])}
+							${Array.from(
+								{ length: (size - first) / 3 },
+								(_, row) => html`<div class="discord-media-gallery-row">${this.slots(first + row * 3 + 1, first + row * 3 + 3)}</div>`
+							)}
+						</div>`;
 
 		return html`
 			<div @open-in-full-screen=${this.setFullScreenSlotTarget} class="open-in-fullscreen-container">${base}</div>
