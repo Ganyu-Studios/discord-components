@@ -558,23 +558,20 @@ code.hljs {
 	padding: unset !important;
 }
 
-// Discord leaves about 6px between a message's embeds and the components under them. The embed's
-// bottom margin and the components column's top margin added up to 18px, so they shrink when
-// components follow an embed. These sit in the page's stylesheet because the two elements are
-// siblings in the light DOM, which neither component's own styles can see.
-discord-embed:has(+ discord-attachments[slot='components']) {
-	margin-bottom: 0;
-}
+// Inline fields share the row: one takes all of it, two take half each, three take a third (see
+// DiscordEmbedFields). How many there are depends on the siblings, which only the page can see.
+discord-embed-field[inline-index='1'] {
+	&:not(:has(+ discord-embed-field[inline-index='2'])) {
+		grid-column: 1/13;
+	}
 
-discord-embed + discord-attachments[slot='components'] {
-	--discord-components-column-margin-top: 4px;
-}
+	&:has(+ discord-embed-field[inline-index='2']):not(:has(+ * + discord-embed-field[inline-index='3'])) {
+		grid-column: 1/7;
 
-// A forward's components have no text above them. The column learns it is in a forward from a
-// context, which needs JavaScript; this gives server-rendered markup the same margin without it.
-// Columns in a container get theirs from the container.
-discord-forwarded-message discord-components-column:not(discord-container > *) {
-	margin-top: var(--discord-components-column-margin-top, 0px);
+		+ discord-embed-field {
+			grid-column: 7/13;
+		}
+	}
 }
 
 discord-embed {

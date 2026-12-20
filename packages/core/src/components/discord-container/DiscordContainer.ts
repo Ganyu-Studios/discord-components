@@ -57,11 +57,9 @@ export class DiscordContainer extends LitElement implements LightTheme {
 				padding: 16px;
 			}
 
-			/* The columns learn they are in a container from a context, which needs JavaScript. */
 			discord-components-column,
 			::slotted(discord-components-column) {
 				min-width: 0;
-				margin-top: 0;
 			}
 
 			.discord-container-custom-emoji {

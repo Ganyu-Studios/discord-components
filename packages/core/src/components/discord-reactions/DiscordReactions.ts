@@ -14,6 +14,7 @@ export class DiscordReactions extends LitElement {
 			flex: 1 0 auto;
 			align-items: center;
 			flex-wrap: wrap;
+			margin-top: 0.25rem;
 		}
 	`;
 
